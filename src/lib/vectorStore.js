@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { Pinecone } from "@pinecone-database/pinecone";
 
 const pinecone = new Pinecone({
@@ -5,95 +6,84 @@ const pinecone = new Pinecone({
 });
 
 const INDEX_NAME = "website-chunks-google";
+const DIMENSION = 3072;
+const UPSERT_BATCH = 100;
 
-let myIndex = null;
+// One Pinecone namespace per site. Namespace names have to be short ASCII and a
+// URL is neither, so key on a hash of it; the real URL stays in the metadata.
+const namespaceFor = (url) =>
+  createHash("sha256").update(url).digest("hex").slice(0, 32);
 
-// Initialize Pinecone index, create if doesn't exist
-async function init() {
-  if (!myIndex) {
-    const indexList = await pinecone.listIndexes();
-    const indexExists = indexList.indexes?.some(
-      (index) => index.name === INDEX_NAME
-    );
+let indexPromise = null;
 
-    if (!indexExists) {
-      await pinecone.createIndex({
-        name: INDEX_NAME,
-        dimension: 3072,
-        metric: "cosine",
-        spec: {
-          serverless: {
-            cloud: "aws",
-            region: "us-east-1",
-          },
+async function connect() {
+  const { indexes } = await pinecone.listIndexes();
+
+  if (!indexes?.some((index) => index.name === INDEX_NAME)) {
+    await pinecone.createIndex({
+      name: INDEX_NAME,
+      dimension: DIMENSION,
+      metric: "cosine",
+      spec: {
+        serverless: {
+          cloud: "aws",
+          region: "us-east-1",
         },
-      });
-
-      await new Promise((resolve) => setTimeout(resolve, 60000));
-    }
-
-    myIndex = pinecone.index(INDEX_NAME);
+      },
+      waitUntilReady: true,
+    });
   }
-  return myIndex;
+
+  return pinecone.index(INDEX_NAME);
 }
 
-// Store text chunks and their embeddings in Pinecone
-export async function storeChunks(chunks, embeddings, url) {
-  const index = await init();
-  await clearUrlDocuments(url, index);
-
-  const timestamp = new Date(Date.now()).toLocaleString();
-  const validChunks = chunks.slice(0, embeddings.length);
-
-  const vectors = validChunks.map((chunk, i) => {
-    const embedding = embeddings[i];
-
-    return {
-      id: `${url}::${timestamp}::${i}`,
-      values: embedding,
-      metadata: {
-        url,
-        chunk_index: i,
-        timestamp,
-        chunk_length: chunk.length,
-        text: chunk,
-      },
-    };
+async function init(url) {
+  indexPromise ??= connect().catch((error) => {
+    indexPromise = null; // don't cache a failed connect
+    throw error;
   });
+  return (await indexPromise).namespace(namespaceFor(url));
+}
 
-  const batchSize = 100;
-  for (let i = 0; i < vectors.length; i += batchSize) {
-    const batch = vectors.slice(i, i + batchSize);
-    await index.upsert(batch);
+// Store text chunks and their embeddings, replacing whatever this URL had before
+export async function storeChunks(chunks, embeddings, url) {
+  const ns = await init(url);
+
+  // A URL scraped for the first time has no namespace yet; 404 is expected.
+  await ns.deleteAll().catch(() => {});
+
+  const timestamp = new Date().toLocaleString();
+  const vectors = chunks.slice(0, embeddings.length).map((chunk, i) => ({
+    id: String(i),
+    values: embeddings[i],
+    metadata: {
+      url,
+      chunk_index: i,
+      timestamp,
+      chunk_length: chunk.length,
+      text: chunk,
+    },
+  }));
+
+  for (let i = 0; i < vectors.length; i += UPSERT_BATCH) {
+    await ns.upsert(vectors.slice(i, i + UPSERT_BATCH));
   }
 
   return { success: true, chunks_stored: vectors.length };
 }
 
 // Search for similar chunks using query embedding
-export async function searchSimilarChunks(
-  queryEmbedding,
-  topK = 5,
-  url = null
-) {
-  const index = await init();
+export async function searchSimilarChunks(queryEmbedding, topK, url) {
+  const ns = await init(url);
 
-  const queryOptions = {
+  const { matches } = await ns.query({
     vector: queryEmbedding,
     topK,
     includeMetadata: true,
     includeValues: false,
-  };
+  });
 
-  if (url) {
-    queryOptions.filter = { url: { $eq: url } };
-  }
-
-  const results = await index.query(queryOptions);
-
-  if (!results.matches?.length) return [];
-
-  return results.matches.map((match) => ({
+  return (matches ?? []).map((match) => ({
     text: match.metadata.text,
     metadata: {
       url: match.metadata.url,
@@ -103,50 +93,4 @@ export async function searchSimilarChunks(
     },
     distance: 1 - match.score,
   }));
-}
-
-// Delete all documents for a specific URL
-export async function clearUrlDocuments(url, existingIndex = null) {
-  const index = existingIndex || (await init());
-
-  const queryResponse = await index.query({
-    vector: new Array(3072).fill(0),
-    topK: 10000,
-    filter: { url: { $eq: url } },
-    includeMetadata: false,
-    includeValues: false,
-  });
-
-  if (queryResponse.matches?.length) {
-    const idsToDelete = queryResponse.matches.map((match) => match.id);
-
-    const batchSize = 1000;
-    for (let i = 0; i < idsToDelete.length; i += batchSize) {
-      const batch = idsToDelete.slice(i, i + batchSize);
-      await index.deleteMany(batch);
-    }
-  }
-}
-
-// Get all unique URLs stored in the index
-export async function getAllStoredUrls() {
-  const index = await init();
-
-  const stats = await index.describeIndexStats();
-  if (stats.totalVectorCount === 0) return [];
-
-  const queryResponse = await index.query({
-    vector: new Array(3072).fill(0),
-    topK: 10000,
-    includeMetadata: true,
-    includeValues: false,
-  });
-
-  if (!queryResponse.matches?.length) return [];
-
-  const urls = queryResponse.matches
-    .map((match) => match.metadata?.url)
-    .filter((url) => url);
-
-  return [...new Set(urls)];
 }

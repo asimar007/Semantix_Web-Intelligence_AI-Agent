@@ -6,8 +6,11 @@ import { generateResponse } from "@/lib/llmClient";
 export async function POST(req) {
   const { query, url } = await req.json();
 
-  if (!query) {
-    return NextResponse.json({ error: "Query is required" }, { status: 400 });
+  if (!query || !url) {
+    return NextResponse.json(
+      { error: "Query and URL are required" },
+      { status: 400 }
+    );
   }
 
   const queryEmbedding = await createEmbedding(query);

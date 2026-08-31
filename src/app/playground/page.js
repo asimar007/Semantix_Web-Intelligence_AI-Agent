@@ -35,18 +35,10 @@ export default function PlaygroundPage() {
 
     setIsProcessing(true);
     setCurrentUrl("");
-    setCurrentStep(0);
+    setCurrentStep(2);
 
     try {
-      // Step 1-3: Initialize scraper, connect, authenticate
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      setCurrentStep(1);
-      await new Promise((resolve) => setTimeout(resolve, 800));
-      setCurrentStep(2);
-      await new Promise((resolve) => setTimeout(resolve, 600));
-      setCurrentStep(3);
-
-      // Step 4: Fetch content
+      // Step 2: Fetch content
       const scrapeResponse = await fetch("/api/scrape", {
         method: "POST",
         headers: {
@@ -61,11 +53,8 @@ export default function PlaygroundPage() {
         throw new Error(scrapeData.error || "Failed to scrape website");
       }
 
+      // Step 4: Embed and store
       setCurrentStep(4);
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-
-      // Step 5-6: Process and store
-      setCurrentStep(5);
       const embedResponse = await fetch("/api/embed", {
         method: "POST",
         headers: {
@@ -83,11 +72,7 @@ export default function PlaygroundPage() {
       }
 
       setCurrentStep(6);
-      await new Promise((resolve) => setTimeout(resolve, 800));
-
-      // Complete
       setCurrentUrl(url.trim());
-      setCurrentStep(-1);
     } catch (error) {
       setProcessingError(error.message);
     } finally {
