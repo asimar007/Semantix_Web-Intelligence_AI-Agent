@@ -43,6 +43,7 @@ export default function ChatInterface({ currentUrl, onClose }) {
           size="icon"
           className="h-8 w-8 hover:bg-destructive/10 text-muted-foreground hover:text-destructive rounded-full transition-colors"
           title="End Chat"
+          aria-label="End chat"
         >
           <X className="w-5 h-5" />
         </Button>

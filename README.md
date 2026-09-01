@@ -48,7 +48,7 @@ The application is perfect for developers, researchers, content analysts, and an
 
 - **Lucide React** - Icon library
 
-- **Radix UI** - Headless UI components
+- **Radix UI** - Headless primitives (Slot)
 
 ### Backend & AI
 
@@ -56,21 +56,19 @@ The application is perfect for developers, researchers, content analysts, and an
 
 - **Pinecone** - Vector database for semantic search
 
-- **Puppeteer** - Dynamic content scraping
-
-- **Cheerio** - Static HTML parsing
-
-- **LangChain** - Text splitting and processing
+- **Cheerio** - Static HTML parsing and content extraction
 
 ## Features
 
-### 🌐 **Intelligent Web Scraping**
+### 🌐 **Static Web Scraping**
 
-- Hybrid scraping approach combining static and dynamic content extraction
+- Fetches and parses static HTML with Cheerio
 
-- Handles both traditional websites and modern SPAs
+- Extracts main content plus links, images, and contact emails
 
 - Automatic content cleaning and optimization
+
+- Pages that render entirely in JavaScript are not supported
 
 ### 🧠 **AI-Powered Processing**
 
@@ -90,13 +88,13 @@ The application is perfect for developers, researchers, content analysts, and an
 
 ### ⚡ **Performance Optimized**
 
-- Parallel processing with rate limiting
+- All chunks embedded in a single batched API call
 
 - Content size limiting to prevent memory issues
 
-- Batch operations for efficient database interactions
+- Batch upserts for efficient database interactions
 
-- 5-minute timeout protection for long-running processes
+- One Pinecone namespace per URL, replaced wholesale on re-scrape
 
 ## What I Learned
 
@@ -120,7 +118,7 @@ Building Semantix taught me valuable lessons about integrating modern web techno
 
 ### **Web Scraping Techniques**
 
-- Combining static (Cheerio) and dynamic (Puppeteer) scraping approaches
+- Static HTML extraction with Cheerio and main-content heuristics
 
 - Content extraction and cleaning strategies
 
@@ -128,7 +126,7 @@ Building Semantix taught me valuable lessons about integrating modern web techno
 
 ### **Performance Optimization**
 
-- Implementing rate limiting and batch processing
+- Batching embedding requests instead of sequential calls
 
 - Vector database optimization strategies
 
@@ -184,10 +182,10 @@ yarn install
 
 3.  **Set up environment variables**
 
-Create a `.env.local` file in the root directory:
+Create a `.env` file in the root directory:
 
 ```env
-GOOGLE_AI_API_KEY=your_google_ai_api_key
+GOOGLE_API_KEY=your_google_api_key
 
 PINECONE_API_KEY=your_pinecone_api_key
 ```

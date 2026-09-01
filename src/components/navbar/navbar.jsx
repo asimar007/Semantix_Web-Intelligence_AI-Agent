@@ -15,10 +15,9 @@ const Navbar = () => {
 
         <div className="flex items-center gap-3">
           <ThemeToggle />
-          <Link href="/playground">
-            <Button className="hidden rounded-full sm:inline-flex cursor-pointer">
-              Get Started
-            </Button>
+          {/* Hide the link, not just the button, so mobile has no empty tab stop */}
+          <Link href="/playground" className="hidden sm:inline-flex">
+            <Button className="rounded-full cursor-pointer">Get Started</Button>
           </Link>
         </div>
       </div>

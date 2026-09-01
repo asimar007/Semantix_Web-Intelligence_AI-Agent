@@ -3,9 +3,9 @@ import { Bot, ChartPie, Search, Database, Zap, Globe } from "lucide-react";
 const features = [
   {
     icon: Globe,
-    title: "Advanced Web Scraping",
+    title: "Fast Static Scraping",
     description:
-      "Dual-engine approach combining Cheerio and Puppeteer for comprehensive content extraction.",
+      "Fetches and parses static HTML with Cheerio, pulling main content plus links, images, and contact emails.",
   },
   {
     icon: Database,
@@ -23,26 +23,26 @@ const features = [
     icon: Search,
     title: "Semantic Search",
     description:
-      "Advanced similarity search with configurable parameters and URL-specific filtering.",
+      "Cosine similarity search across a namespace per site, so answers only ever draw from the URL you loaded.",
   },
   {
     icon: ChartPie,
-    title: "Terminal Processing",
+    title: "Transparent Processing",
     description:
-      "Interactive terminal interface with typewriter effects and step-by-step processing visualization.",
+      "A step-by-step terminal view that tracks the real scrape, embed, and store pipeline as it runs.",
   },
   {
     icon: Zap,
     title: "Performance Optimized",
     description:
-      "Enhanced memory allocation, concurrent processing, and intelligent caching.",
+      "Every chunk embedded in a single batched API call, with content limits that keep processing predictable.",
   },
 ];
 
 const Features = () => {
   return (
-    <div id="features" className="w-full py-12 xs:py-20 px-6">
-      <h2 className="text-3xl xs:text-4xl sm:text-5xl font-bold tracking-tight text-center">
+    <div id="features" className="w-full py-12 px-6">
+      <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-center">
         Advanced AI Capabilities
       </h2>
       <div className="w-full max-w-screen-lg mx-auto mt-10 sm:mt-16 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">

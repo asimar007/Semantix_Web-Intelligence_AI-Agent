@@ -5,7 +5,7 @@ import { PlaygroundHeader } from "@/components/playgroundHeader";
 import { Button } from "@/components/ui/button";
 import ChatInterface from "@/components/chat/ChatInterface";
 import ProcessingTerminal from "@/components/ProcessingTerminal";
-import { MessageCircle, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 export default function PlaygroundPage() {
   const [currentUrl, setCurrentUrl] = useState("");
@@ -120,6 +120,7 @@ export default function PlaygroundPage() {
                   <div className="flex-1 relative">
                     <input
                       type="url"
+                      aria-label="Website URL to analyze"
                       value={url}
                       onChange={(e) => setUrl(e.target.value)}
                       placeholder="https://example.com"

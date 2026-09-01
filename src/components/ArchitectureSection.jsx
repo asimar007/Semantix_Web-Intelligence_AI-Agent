@@ -2,10 +2,10 @@ import Image from "next/image";
 
 export function ArchitectureSection() {
   return (
-    <section id="architecture" className="relative z-10 py-12 xs:py-20 px-6">
+    <section id="architecture" className="relative z-10 py-12 px-6">
       <div className="max-w-screen-xl mx-auto">
         <div className="text-center mb-10 sm:mb-16">
-          <h2 className="text-3xl xs:text-4xl sm:text-5xl font-bold tracking-tight">
+          <h2 className="text-3xl sm:text-5xl font-bold tracking-tight">
             Built on Modern Architecture
           </h2>
           <p className="mt-4 text-base md:text-lg text-foreground/80 max-w-2xl mx-auto">
@@ -16,13 +16,14 @@ export function ArchitectureSection() {
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
           <div className="flex flex-col items-center bg-background border rounded-xl py-6 px-5">
-            <div className="mb-4 h-16 w-16 flex items-center justify-center bg-muted rounded-full">
+            <div className="mb-4 h-16 w-16 flex items-center justify-center">
+              {/* Black disc mark: invert so it stays visible on a dark ground */}
               <Image
                 src="/images/NextJS.png"
                 alt="Next.js"
-                width={48}
-                height={48}
-                className="w-12 h-12"
+                width={64}
+                height={64}
+                className="w-16 h-16 dark:invert"
               />
             </div>
             <h3 className="text-lg font-semibold mb-1">Next.js 15</h3>
@@ -48,13 +49,14 @@ export function ArchitectureSection() {
           </div>
 
           <div className="flex flex-col items-center bg-background border rounded-xl py-6 px-5">
-            <div className="mb-4 h-16 w-16 flex items-center justify-center bg-muted rounded-full">
+            <div className="mb-4 h-16 w-16 flex items-center justify-center">
+              {/* Opaque white-background PNG: clip it to a disc so it reads as a mark */}
               <Image
                 src="/images/pinecone.png"
                 alt="Pinecone"
-                width={48}
-                height={48}
-                className="w-12 h-12"
+                width={64}
+                height={64}
+                className="w-16 h-16 rounded-full"
               />
             </div>
             <h3 className="text-lg font-semibold mb-1">Pinecone</h3>
@@ -66,16 +68,16 @@ export function ArchitectureSection() {
           <div className="flex flex-col items-center bg-background border rounded-xl py-6 px-5">
             <div className="mb-4 h-16 w-16 flex items-center justify-center">
               <Image
-                src="/images/LangchainJS.png"
-                alt="LangChain"
+                src="/images/cheerio.svg"
+                alt="Cheerio"
                 width={64}
                 height={64}
                 className="w-16 h-16"
               />
             </div>
-            <h3 className="text-lg font-semibold mb-1">LangChain JS</h3>
+            <h3 className="text-lg font-semibold mb-1">Cheerio</h3>
             <p className="text-foreground/80 text-sm text-center">
-              Text processing & splitting
+              HTML parsing &amp; content extraction
             </p>
           </div>
         </div>

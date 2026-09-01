@@ -14,7 +14,7 @@ const ThemeToggle = () => {
   }, []);
 
   if (!mounted) {
-    return <Button variant="outline" size="icon" />;
+    return <Button variant="outline" size="icon" aria-label="Toggle theme" />;
   }
 
   return (
@@ -22,6 +22,7 @@ const ThemeToggle = () => {
       variant="outline"
       size="icon"
       className="rounded-full"
+      aria-label={`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} theme`}
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >
       {resolvedTheme === "dark" ? <SunIcon /> : <MoonIcon />}

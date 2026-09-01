@@ -11,7 +11,7 @@ const faq = [
     icon: Globe,
     question: "How does the scraping work?",
     answer:
-      "We use a hybrid approach combining static and dynamic scraping to handle everything from simple blogs to complex SPAs, ensuring comprehensive content extraction.",
+      "Semantix fetches the page and extracts its main content, along with links, images, and any contact emails. It reads static HTML, so pages that render their content entirely in JavaScript are not supported.",
   },
   {
     icon: Zap,
@@ -35,7 +35,7 @@ const faq = [
     icon: ShieldCheck,
     question: "Is my data secure?",
     answer:
-      "Your queries and processed data are handled securely. We use industry-standard encryption and do not share your private data with third parties.",
+      "API keys stay server-side and never reach the browser, and all traffic runs over HTTPS. Scraped content is stored in Pinecone keyed by URL. Semantix has no accounts yet, so treat it as a public tool and avoid processing pages behind a login or containing anything private.",
   },
 ];
 
@@ -43,26 +43,26 @@ const FAQ = () => {
   return (
     <div
       id="faq"
-      className="min-h-screen flex items-center justify-center px-6 py-12 xs:py-20"
+      className="min-h-screen flex items-center justify-center px-6 py-12"
     >
       <div className="max-w-screen-lg">
-        <h2 className="text-3xl xs:text-4xl md:text-5xl !leading-[1.15] font-bold tracking-tight text-center">
+        <h2 className="text-3xl md:text-5xl !leading-[1.15] font-bold tracking-tight text-center">
           Frequently Asked Questions
         </h2>
-        <p className="mt-3 xs:text-lg text-center text-muted-foreground">
+        <p className="mt-3 text-center text-muted-foreground">
           Quick answers to common questions about our products and services.
         </p>
 
         <div className="mt-12 grid md:grid-cols-2 bg-background rounded-xl overflow-hidden outline outline-[1px] outline-border outline-offset-[-1px]">
           {faq.map(({ question, answer, icon: Icon }) => (
             <div key={question} className="border p-6 -mt-px -ml-px">
-              <div className="h-8 w-8 xs:h-10 xs:w-10 flex items-center justify-center rounded-full bg-accent">
-                <Icon className="h-4 w-4 xs:h-6 xs:w-6" />
+              <div className="h-8 w-8 flex items-center justify-center rounded-full bg-accent">
+                <Icon className="h-4 w-4" />
               </div>
-              <div className="mt-3 mb-2 flex items-start gap-2 text-lg xs:text-[1.35rem] font-semibold tracking-tight">
+              <div className="mt-3 mb-2 flex items-start gap-2 text-lg font-semibold tracking-tight">
                 <span>{question}</span>
               </div>
-              <p className="text-sm xs:text-base">{answer}</p>
+              <p className="text-sm">{answer}</p>
             </div>
           ))}
         </div>

@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* next-themes toggles a .dark class, but Tailwind v4 defaults `dark:` to
+   prefers-color-scheme. Without this, every dark: utility follows the OS
+   instead of the theme toggle. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
@@ -131,7 +136,7 @@
     @apply border-border outline-ring/50;
   }
   html {
-    @apply scroll-smooth scroll-pt-12;
+    @apply scroll-smooth scroll-pt-24;
   }
   body {
     @apply text-foreground;

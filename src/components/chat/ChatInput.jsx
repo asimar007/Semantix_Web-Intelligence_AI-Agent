@@ -49,6 +49,7 @@ export default function ChatInput({
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               placeholder="Message Semantix AI..."
+              aria-label="Message Semantix AI"
               disabled={isLoading}
               rows={1}
               className="flex-1 bg-transparent border-none focus-visible:ring-0 focus-visible:ring-offset-0 text-foreground placeholder-muted-foreground min-h-[44px] max-h-[200px] py-3 px-4 resize-none text-[15px] leading-relaxed scrollbar-hide shadow-none"
@@ -64,6 +65,7 @@ export default function ChatInput({
               disabled={!inputValue.trim() || isLoading}
               size="icon"
               variant="ghost"
+              aria-label="Send message"
               className={`mb-1 mr-1 h-9 w-9 rounded-xl transition-all duration-200 ${
                 inputValue.trim()
                   ? "bg-primary text-primary-foreground hover:bg-primary/90"
