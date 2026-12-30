@@ -1,35 +1,28 @@
 import { GithubIcon, XIcon } from "@/components/icons";
-import Link from "next/link";
 
 const Footer = () => {
   return (
-    <footer className="dark:border-t mt-40 dark bg-background text-foreground">
-      <div className="max-w-screen-xl mx-auto">
-        <div className="py-8 flex flex-col-reverse sm:flex-row items-center justify-between gap-x-2 gap-y-5 px-6 xl:px-0">
-          {/* Copyright */}
-          <span className="text-muted-foreground text-center sm:text-start">
-            <Link href="/">
-              Built with ❤️ by Asim
-            </Link>
-          </span>
-
-          <div className="flex items-center gap-5 text-muted-foreground">
-            <Link
-              href="https://x.com/asim_ar007"
-              target="_blank"
-              aria-label="Asim on X"
-            >
-              <XIcon className="h-5 w-5" />
-            </Link>
-            <Link
-              href="https://github.com/asimar007/Semantix_Web-Intelligence_AI-Agent"
-              target="_blank"
-              aria-label="Semantix on GitHub"
-            >
-              <GithubIcon className="h-5 w-5" />
-            </Link>
-          </div>
-        </div>
+    <footer className="flex items-center justify-between border-t py-6 text-sm text-graphite">
+      <span>Built by Asim</span>
+      <div className="flex items-center gap-4">
+        <a
+          href="https://x.com/asim_ar007"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Asim on X"
+          className="transition-colors hover:text-ink"
+        >
+          <XIcon className="size-4" />
+        </a>
+        <a
+          href="https://github.com/asimar007/Semantix_Web-Intelligence_AI-Agent"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Semantix on GitHub"
+          className="transition-colors hover:text-ink"
+        >
+          <GithubIcon className="size-4" />
+        </a>
       </div>
     </footer>
   );

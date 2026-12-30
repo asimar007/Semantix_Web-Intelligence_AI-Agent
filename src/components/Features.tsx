@@ -3,37 +3,37 @@ import { Bot, ChartPie, Search, Database, Zap, Globe } from "lucide-react";
 const features = [
   {
     icon: Globe,
-    title: "Fast Static Scraping",
+    title: "Fast static scraping",
     description:
       "Fetches and parses static HTML with Cheerio, pulling main content plus links, images, and contact emails.",
   },
   {
     icon: Database,
-    title: "Vector Database Storage",
+    title: "Vector database storage",
     description:
-      "PineconeDB integration with cloud-based storage and semantic search capabilities",
+      "Pinecone integration with cloud-based storage and semantic search capabilities.",
   },
   {
     icon: Bot,
-    title: "AI-Powered Processing",
+    title: "AI-powered processing",
     description:
       "Smart text chunking and semantic embeddings using Google Gemini's latest models.",
   },
   {
     icon: Search,
-    title: "Semantic Search",
+    title: "Semantic search",
     description:
       "Cosine similarity search across a namespace per site, so answers only ever draw from the URL you loaded.",
   },
   {
     icon: ChartPie,
-    title: "Transparent Processing",
+    title: "Transparent processing",
     description:
-      "A step-by-step terminal view that tracks the real scrape, embed, and store pipeline as it runs.",
+      "A step-by-step view that tracks the real scrape, embed, and store pipeline as it runs.",
   },
   {
     icon: Zap,
-    title: "Performance Optimized",
+    title: "Performance optimized",
     description:
       "Every chunk embedded in a single batched API call, with content limits that keep processing predictable.",
   },
@@ -41,27 +41,21 @@ const features = [
 
 const Features = () => {
   return (
-    <div id="features" className="w-full py-12 px-6">
-      <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-center">
-        Advanced AI Capabilities
-      </h2>
-      <div className="w-full max-w-screen-lg mx-auto mt-10 sm:mt-16 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {features.map((feature) => (
-          <div
-            key={feature.title}
-            className="flex flex-col bg-background border rounded-xl py-6 px-5"
-          >
-            <div className="mb-3 h-10 w-10 flex items-center justify-center bg-muted rounded-full">
-              <feature.icon className="h-6 w-6" />
+    <section id="features" className="scroll-mt-6 border-t py-16">
+      <p className="text-xs text-graphite">Features</p>
+      <h2 className="mt-1 text-2xl text-ink">Advanced AI capabilities</h2>
+      <div className="mt-8 grid gap-3 sm:grid-cols-2">
+        {features.map(({ icon: Icon, title, description }) => (
+          <div key={title} className="card flex items-start gap-3 p-4">
+            <Icon className="mt-0.5 size-4 shrink-0 text-ink" aria-hidden="true" />
+            <div>
+              <h3 className="text-ink">{title}</h3>
+              <p className="mt-1 text-sm text-graphite">{description}</p>
             </div>
-            <span className="text-lg font-semibold">{feature.title}</span>
-            <p className="mt-1 text-foreground/80 text-[15px]">
-              {feature.description}
-            </p>
           </div>
         ))}
       </div>
-    </div>
+    </section>
   );
 };
 

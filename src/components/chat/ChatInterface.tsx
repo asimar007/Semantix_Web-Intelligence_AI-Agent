@@ -1,6 +1,6 @@
 "use client";
 
-import { Bot, X } from "lucide-react";
+import { Globe, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 import { useChat } from "@/hooks/useChat";
@@ -24,36 +24,18 @@ export default function ChatInterface({
     sendMessage,
   } = useChat(currentUrl);
 
-  if (!currentUrl) return null;
-
   return (
-    <div className="flex flex-col h-full bg-background relative">
-      {/* Chat Header */}
-      <div className="flex items-center justify-between px-4 py-3 md:px-6 md:py-4 border-b border-border/40 bg-background/80 backdrop-blur-md sticky top-0 z-10">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-            <Bot className="w-5 h-5 text-primary" />
-          </div>
-          <div>
-            <h3 className="font-semibold text-sm md:text-base text-foreground">
-              Semantix AI
-            </h3>
-            <p className="text-xs text-muted-foreground truncate max-w-[200px] md:max-w-xs">
-              {currentUrl}
-            </p>
-          </div>
+    <div className="flex h-full flex-col">
+      <header className="flex items-center justify-between gap-3 border-b px-4 py-3 sm:px-6">
+        <div className="flex min-w-0 items-center gap-2 text-sm text-graphite">
+          <Globe className="size-4 shrink-0" aria-hidden="true" />
+          <span className="truncate">{currentUrl}</span>
         </div>
-        <Button
-          onClick={onClose}
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8 hover:bg-destructive/10 text-muted-foreground hover:text-destructive rounded-full transition-colors"
-          title="End Chat"
-          aria-label="End chat"
-        >
-          <X className="w-5 h-5" />
+        <Button variant="ghost" size="sm" onClick={onClose}>
+          <Plus />
+          New chat
         </Button>
-      </div>
+      </header>
 
       <MessageList
         messages={messages}
@@ -67,7 +49,6 @@ export default function ChatInterface({
         isLoading={isLoading}
         inputRef={inputRef}
         onSendMessage={sendMessage}
-        messagesCount={messages.length}
       />
     </div>
   );

@@ -1,38 +1,32 @@
-import { Brain, Code, FileText, Globe, ShieldCheck, Zap } from "lucide-react";
+import { Plus } from "lucide-react";
 
 const faq = [
   {
-    icon: Brain,
     question: "What is Semantix AI?",
     answer:
       "Semantix is an intelligent web scraping and analysis platform. It turns any website into a searchable knowledge base using advanced AI to understand and answer questions about the content.",
   },
   {
-    icon: Globe,
     question: "How does the scraping work?",
     answer:
       "Semantix fetches the page and extracts its main content, along with links, images, and any contact emails. It reads static HTML, so pages that render their content entirely in JavaScript are not supported.",
   },
   {
-    icon: Zap,
     question: "Which AI models are used?",
     answer:
       "The platform leverages Google Gemini AI for powerful text embedding and natural language generation, enabling accurate and context-aware responses.",
   },
   {
-    icon: Code,
     question: "Can I run this locally?",
     answer:
       "Yes! Semantix is open-source. You can clone the repository, set up your environment variables, and run it locally with Node.js and Next.js.",
   },
   {
-    icon: FileText,
     question: "What type of content can I query?",
     answer:
       "You can input any publicly accessible URL. The system processes text content, documentation, articles, and more, making them instantly queryable via chat.",
   },
   {
-    icon: ShieldCheck,
     question: "Is my data secure?",
     answer:
       "API keys stay server-side and never reach the browser, and all traffic runs over HTTPS. Scraped content is stored in Pinecone keyed by URL. Semantix has no accounts yet, so treat it as a public tool and avoid processing pages behind a login or containing anything private.",
@@ -41,33 +35,27 @@ const faq = [
 
 const FAQ = () => {
   return (
-    <div
-      id="faq"
-      className="min-h-screen flex items-center justify-center px-6 py-12"
-    >
-      <div className="max-w-screen-lg">
-        <h2 className="text-3xl md:text-5xl !leading-[1.15] font-bold tracking-tight text-center">
-          Frequently Asked Questions
-        </h2>
-        <p className="mt-3 text-center text-muted-foreground">
-          Quick answers to common questions about our products and services.
-        </p>
+    <section id="faq" className="scroll-mt-6 border-t py-16">
+      <p className="text-xs text-graphite">FAQ</p>
+      <h2 className="mt-1 text-2xl text-ink">Frequently asked questions</h2>
 
-        <div className="mt-12 grid md:grid-cols-2 bg-background rounded-xl overflow-hidden outline outline-[1px] outline-border outline-offset-[-1px]">
-          {faq.map(({ question, answer, icon: Icon }) => (
-            <div key={question} className="border p-6 -mt-px -ml-px">
-              <div className="h-8 w-8 flex items-center justify-center rounded-full bg-accent">
-                <Icon className="h-4 w-4" />
-              </div>
-              <div className="mt-3 mb-2 flex items-start gap-2 text-lg font-semibold tracking-tight">
-                <span>{question}</span>
-              </div>
-              <p className="text-sm">{answer}</p>
-            </div>
-          ))}
-        </div>
+      <div className="mt-8 divide-y border-y">
+        {faq.map(({ question, answer }) => (
+          <details key={question} className="group py-4">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-ink [&::-webkit-details-marker]:hidden">
+              {question}
+              <Plus
+                className="size-4 shrink-0 text-graphite transition-transform group-open:rotate-45"
+                aria-hidden="true"
+              />
+            </summary>
+            <p className="mt-2 pr-8 text-sm leading-relaxed text-graphite">
+              {answer}
+            </p>
+          </details>
+        ))}
       </div>
-    </div>
+    </section>
   );
 };
 

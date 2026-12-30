@@ -1,144 +1,51 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* next-themes toggles a .dark class, but Tailwind v4 defaults `dark:` to
-   prefers-color-scheme. Without this, every dark: utility follows the OS
-   instead of the theme toggle. */
-@custom-variant dark (&:where(.dark, .dark *));
-
+/* Warm-paper palette: ink on parchment, one teal for active states. */
 @theme {
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-  --color-destructive: hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
-  --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
+  --color-parchment: #faf8f5;
+  --color-soft-paper: #fdfbfa;
+  --color-linen: #f4f2ee;
+  --color-warm-mist: #d1d1cd;
+  --color-ash: #92918b;
+  --color-graphite: #72706b;
+  --color-ink: #27251e;
+  --color-deep-teal: #016a71;
+  --color-error: #b3261e;
+
+  --shadow-subtle: 0 1px 2px 0 rgb(0 0 0 / 0.08);
 }
 
-@layer base {
-  :root {
-    --background: 0 0% 100%;
+/* Suggestion and content cards: one step above the canvas. */
+@utility card {
+  border-radius: 16px;
+  background-color: var(--color-soft-paper);
+  box-shadow: var(--shadow-subtle);
+}
 
-    --foreground: 0 0% 3.9%;
-
-    --card: 0 0% 100%;
-
-    --card-foreground: 0 0% 3.9%;
-
-    --popover: 0 0% 100%;
-
-    --popover-foreground: 0 0% 3.9%;
-
-    --primary: 0 0% 9%;
-
-    --primary-foreground: 0 0% 98%;
-
-    --secondary: 0 0% 96.1%;
-
-    --secondary-foreground: 0 0% 9%;
-
-    --muted: 0 0% 96.1%;
-
-    --muted-foreground: 0 0% 45.1%;
-
-    --accent: 0 0% 96.1%;
-
-    --accent-foreground: 0 0% 9%;
-
-    --destructive: 0 84.2% 60.2%;
-
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 0 0% 89.8%;
-
-    --input: 0 0% 89.8%;
-
-    --ring: 0 0% 3.9%;
-
-    --chart-1: 12 76% 61%;
-
-    --chart-2: 173 58% 39%;
-
-    --chart-3: 197 37% 24%;
-
-    --chart-4: 43 74% 66%;
-
-    --chart-5: 27 87% 67%;
-
-    --radius: 0.5rem;
-  }
-  .dark {
-    --background: 0 0% 6.9%;
-
-    --foreground: 0 0% 98%;
-
-    --card: 0 0% 3.9%;
-
-    --card-foreground: 0 0% 98%;
-
-    --popover: 0 0% 3.9%;
-
-    --popover-foreground: 0 0% 98%;
-
-    --primary: 0 0% 98%;
-
-    --primary-foreground: 0 0% 9%;
-
-    --secondary: 0 0% 14.9%;
-
-    --secondary-foreground: 0 0% 98%;
-
-    --muted: 0 0% 14.9%;
-
-    --muted-foreground: 0 0% 63.9%;
-
-    --accent: 0 0% 14.9%;
-
-    --accent-foreground: 0 0% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 0 0% 14.9%;
-
-    --input: 0 0% 14.9%;
-
-    --ring: 0 0% 83.1%;
-
-    --chart-1: 220 70% 50%;
-
-    --chart-2: 160 60% 45%;
-
-    --chart-3: 30 80% 55%;
-
-    --chart-4: 280 65% 60%;
-
-    --chart-5: 340 75% 55%;
+/* The hero input and chat box: hairline border with a faint teal glow. */
+@utility search-field {
+  border-radius: 12px;
+  border: 1px solid var(--color-warm-mist);
+  background-color: var(--color-parchment);
+  box-shadow: 0 0 0 4px rgb(1 106 113 / 0.06);
+  transition:
+    border-color 150ms,
+    box-shadow 150ms;
+  &:focus-within {
+    border-color: rgb(1 106 113 / 0.4);
+    box-shadow: 0 0 0 4px rgb(1 106 113 / 0.14);
   }
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-warm-mist outline-deep-teal/50;
   }
   html {
-    @apply scroll-smooth scroll-pt-24;
+    @apply scroll-smooth;
   }
   body {
-    @apply text-foreground;
+    @apply bg-parchment text-ink antialiased;
   }
 }
