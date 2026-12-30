@@ -6,7 +6,7 @@ import { ArchitectureSection } from "@/components/ArchitectureSection";
 
 export default function Home() {
   return (
-    <div className="mx-auto max-w-[900px] px-4 sm:px-8">
+    <div className="mx-auto max-w-225 px-4 sm:px-8">
       <Hero />
       <Features />
       <ArchitectureSection />

@@ -25,7 +25,7 @@ export default function ChatInput({
     <div className="px-4 pt-2 pb-4 sm:px-6">
       <form
         onSubmit={handleSubmit}
-        className="search-field mx-auto flex max-w-[720px] items-end gap-2 p-2 pl-4"
+        className="search-field mx-auto flex max-w-180 items-end gap-2 p-2 pl-4"
       >
         <Textarea
           ref={inputRef}
@@ -36,7 +36,7 @@ export default function ChatInput({
           disabled={isLoading}
           maxLength={2000} // the /api/chat limit
           rows={1}
-          className="field-sizing-content max-h-[200px] flex-1 resize-none py-1.5 leading-normal"
+          className="field-sizing-content max-h-50 flex-1 resize-none py-1.5 leading-normal"
           onKeyDown={(e) => {
             // isComposing: Enter that confirms an IME word (Japanese,
             // Chinese) must not send the message.
@@ -59,7 +59,7 @@ export default function ChatInput({
           <ArrowUp />
         </Button>
       </form>
-      <p className="mx-auto mt-2 max-w-[720px] text-center text-[11px] text-ash">
+      <p className="mx-auto mt-2 max-w-180 text-center text-[11px] text-ash">
         Semantix can make mistakes. Check important information.
       </p>
     </div>

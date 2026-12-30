@@ -75,7 +75,7 @@ export default function Playground({ initialUrl }: { initialUrl: string }) {
   }
 
   return (
-    <div className="mx-auto max-w-[640px] px-4 pt-[18vh] pb-16">
+    <div className="mx-auto max-w-160 px-4 pt-[18vh] pb-16">
       <h1 className="text-center text-3xl text-ink">Chat with any website</h1>
       <p className="mt-2 text-center text-graphite">
         Paste a URL. Semantix reads the page, indexes it, then answers your

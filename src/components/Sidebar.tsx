@@ -28,7 +28,7 @@ export default function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="flex h-14 shrink-0 items-center gap-1 border-b bg-linen px-3 md:sticky md:top-0 md:h-dvh md:w-[260px] md:flex-col md:items-stretch md:gap-0 md:border-r md:border-b-0 md:p-3">
+    <aside className="flex h-14 shrink-0 items-center gap-1 border-b bg-linen px-3 md:sticky md:top-0 md:h-dvh md:w-65 md:flex-col md:items-stretch md:gap-0 md:border-r md:border-b-0 md:p-3">
       <Link
         href="/"
         className="mr-auto flex items-center gap-2 px-2 md:mr-0 md:mb-6 md:py-2"

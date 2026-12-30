@@ -56,9 +56,9 @@ const Hero = () => {
         Turn any website into a knowledge base you can ask questions.
       </p>
 
-      <UrlForm action="/playground" className="mt-8 w-full max-w-[640px]" />
+      <UrlForm action="/playground" className="mt-8 w-full max-w-160" />
 
-      <ul className="mt-4 grid w-full max-w-[640px] gap-3 sm:grid-cols-2">
+      <ul className="mt-4 grid w-full max-w-160 gap-3 sm:grid-cols-2">
         {examples.map(({ url, title, description, icon: Icon }) => (
           <li key={url}>
             <Link

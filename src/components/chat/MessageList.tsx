@@ -25,7 +25,7 @@ export default function MessageList({
 }) {
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="mx-auto max-w-[720px] px-4 py-8 sm:px-6">
+      <div className="mx-auto max-w-180 px-4 py-8 sm:px-6">
         {messages.length === 0 && (
           <div className="pt-[10vh] animate-in fade-in duration-500">
             <h2 className="text-2xl text-ink">What do you want to know?</h2>
