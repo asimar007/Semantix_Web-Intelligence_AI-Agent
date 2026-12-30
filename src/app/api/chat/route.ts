@@ -3,7 +3,7 @@ import { createEmbedding } from "@/lib/embedder";
 import { searchSimilarChunks } from "@/lib/vectorStore";
 import { generateResponse } from "@/lib/llmClient";
 
-export async function POST(req) {
+export async function POST(req: Request) {
   const { query, url } = await req.json();
 
   if (!query || !url) {

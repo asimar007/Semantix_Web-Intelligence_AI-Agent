@@ -4,7 +4,7 @@ const links = [
   ["#faq", "FAQ"],
 ];
 
-export const NavMenu = (props) => (
+export const NavMenu = (props: React.ComponentProps<"nav">) => (
   <nav {...props}>
     <ul className="flex items-center gap-6">
       {links.map(([href, label]) => (

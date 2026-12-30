@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { chunkText } from "./embedder.js";
+import { chunkText } from "./embedder.ts";
 
 const size = 200;
 const overlap = 40;

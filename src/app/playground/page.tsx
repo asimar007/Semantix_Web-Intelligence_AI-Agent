@@ -15,7 +15,7 @@ export default function PlaygroundPage() {
   const [currentStep, setCurrentStep] = useState(-1);
   const [processingError, setProcessingError] = useState("");
 
-  const handleUrlSubmit = async (e) => {
+  const handleUrlSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
     setProcessingError("");
@@ -74,7 +74,7 @@ export default function PlaygroundPage() {
       setCurrentStep(6);
       setCurrentUrl(url.trim());
     } catch (error) {
-      setProcessingError(error.message);
+      setProcessingError((error as Error).message);
     } finally {
       setIsProcessing(false);
     }

@@ -1,6 +1,12 @@
 import { Check, Loader2, Terminal, AlertCircle, Circle } from "lucide-react";
 
-export default function ProcessingTerminal({ currentStep, error }) {
+export default function ProcessingTerminal({
+  currentStep,
+  error,
+}: {
+  currentStep: number;
+  error: string;
+}) {
   const processSteps = [
     "Initializing scraper",
     "Connecting to website",

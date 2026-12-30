@@ -7,7 +7,13 @@ import { useChat } from "@/hooks/useChat";
 import MessageList from "./MessageList";
 import ChatInput from "./ChatInput";
 
-export default function ChatInterface({ currentUrl, onClose }) {
+export default function ChatInterface({
+  currentUrl,
+  onClose,
+}: {
+  currentUrl: string;
+  onClose: () => void;
+}) {
   const {
     messages,
     inputValue,

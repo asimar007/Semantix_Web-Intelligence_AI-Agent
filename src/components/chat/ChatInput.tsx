@@ -1,3 +1,4 @@
+import type { RefObject, SyntheticEvent } from "react";
 import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -9,8 +10,15 @@ export default function ChatInput({
   inputRef,
   onSendMessage,
   messagesCount,
+}: {
+  inputValue: string;
+  setInputValue: (value: string) => void;
+  isLoading: boolean;
+  inputRef: RefObject<HTMLTextAreaElement | null>;
+  onSendMessage: (message: string) => void;
+  messagesCount: number;
 }) {
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: SyntheticEvent) => {
     e.preventDefault();
     onSendMessage(inputValue);
   };

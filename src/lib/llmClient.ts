@@ -1,10 +1,14 @@
 import { GoogleGenAI } from "@google/genai";
 
-let client;
+let client: GoogleGenAI | undefined;
 const ai = () =>
   (client ??= new GoogleGenAI({ apiKey: process.env.GOOGLE_API_KEY }));
 
-export async function generateResponse(query, contextChunks, url) {
+export async function generateResponse(
+  query: string,
+  contextChunks: { text: string }[],
+  url: string
+) {
   const context = contextChunks.map((chunk) => chunk.text).join("\n\n");
 
   const userPrompt = `Target Website Context (${url}):

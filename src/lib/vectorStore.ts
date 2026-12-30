@@ -1,20 +1,28 @@
 import { createHash } from "node:crypto";
-import { Pinecone } from "@pinecone-database/pinecone";
+import { Pinecone, type Index } from "@pinecone-database/pinecone";
 
 const pinecone = new Pinecone({
-  apiKey: process.env.PINECONE_API_KEY,
+  apiKey: process.env.PINECONE_API_KEY!,
 });
 
 const INDEX_NAME = "website-chunks-google";
 const DIMENSION = 3072;
+
+type ChunkMetadata = {
+  url: string;
+  chunk_index: number;
+  timestamp: string;
+  chunk_length: number;
+  text: string;
+};
 const UPSERT_BATCH = 100;
 
 // One Pinecone namespace per site. Namespace names have to be short ASCII and a
 // URL is neither, so key on a hash of it; the real URL stays in the metadata.
-const namespaceFor = (url) =>
+const namespaceFor = (url: string) =>
   createHash("sha256").update(url).digest("hex").slice(0, 32);
 
-let indexPromise = null;
+let indexPromise: Promise<Index<ChunkMetadata>> | null = null;
 
 async function connect() {
   const { indexes } = await pinecone.listIndexes();
@@ -34,10 +42,10 @@ async function connect() {
     });
   }
 
-  return pinecone.index(INDEX_NAME);
+  return pinecone.index<ChunkMetadata>(INDEX_NAME);
 }
 
-async function init(url) {
+async function init(url: string) {
   indexPromise ??= connect().catch((error) => {
     indexPromise = null; // don't cache a failed connect
     throw error;
@@ -46,7 +54,11 @@ async function init(url) {
 }
 
 // Store text chunks and their embeddings, replacing whatever this URL had before
-export async function storeChunks(chunks, embeddings, url) {
+export async function storeChunks(
+  chunks: string[],
+  embeddings: number[][],
+  url: string
+) {
   const ns = await init(url);
 
   // A URL scraped for the first time has no namespace yet; 404 is expected.
@@ -73,7 +85,11 @@ export async function storeChunks(chunks, embeddings, url) {
 }
 
 // Search for similar chunks using query embedding
-export async function searchSimilarChunks(queryEmbedding, topK, url) {
+export async function searchSimilarChunks(
+  queryEmbedding: number[],
+  topK: number,
+  url: string
+) {
   const ns = await init(url);
 
   const { matches } = await ns.query({
@@ -83,14 +99,15 @@ export async function searchSimilarChunks(queryEmbedding, topK, url) {
     includeValues: false,
   });
 
-  return (matches ?? []).map((match) => ({
-    text: match.metadata.text,
+  // includeMetadata: true, so every match carries the metadata stored above.
+  return (matches ?? []).map(({ metadata, score }) => ({
+    text: metadata!.text,
     metadata: {
-      url: match.metadata.url,
-      chunk_index: match.metadata.chunk_index,
-      timestamp: match.metadata.timestamp,
-      chunk_length: match.metadata.chunk_length,
+      url: metadata!.url,
+      chunk_index: metadata!.chunk_index,
+      timestamp: metadata!.timestamp,
+      chunk_length: metadata!.chunk_length,
     },
-    distance: 1 - match.score,
+    distance: 1 - score!,
   }));
 }

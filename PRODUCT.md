@@ -38,7 +38,7 @@ Future work is held to this. Anything that adds a step between arriving and aski
 
 - Static HTML scraping via `fetch` + Cheerio, with main-content heuristics (`main`, `article`, `[role=main]`, content-class selectors, then paragraphs, then body).
 - Alongside prose, the scraper extracts emails, internal links, external links, and images with alt text, and appends them to the indexed content.
-- Recursive character chunking (800 chars, 100 overlap) with a project-owned splitter; covered by `src/lib/embedder.test.js`.
+- Recursive character chunking (800 chars, 100 overlap) with a project-owned splitter; covered by `src/lib/embedder.test.ts`.
 - Batch embedding through `gemini-embedding-001` (3072 dimensions), one API call per document.
 - Pinecone serverless index `website-chunks-google`, one namespace per URL keyed by a 32-character SHA-256 prefix; re-scraping a URL replaces its namespace wholesale.
 - Answer generation through `gemini-2.5-flash`, capped at 1000 output tokens.
@@ -62,7 +62,7 @@ Future work is held to this. Anything that adds a step between arriving and aski
 
 **Copy that contradicts the above**
 
-`README.md`, `src/components/features.jsx`, and `src/components/faq.jsx` still claim a hybrid Cheerio + Puppeteer scraper that "handles complex SPAs", plus LangChain text splitting and Radix UI, none of which remain in the codebase. This copy is known-false and slated for correction.
+`README.md`, `src/components/features.tsx`, and `src/components/faq.tsx` still claim a hybrid Cheerio + Puppeteer scraper that "handles complex SPAs", plus LangChain text splitting and Radix UI, none of which remain in the codebase. This copy is known-false and slated for correction.
 
 ## Brand Commitments
 

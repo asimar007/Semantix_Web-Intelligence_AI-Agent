@@ -1,8 +1,8 @@
 import { Bug, Bot } from "lucide-react";
-import Markdown from "react-markdown";
+import Markdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-const markdown = {
+const markdown: Components = {
   h1: (props) => <h3 {...props} className="font-bold text-base mt-3 mb-1" />,
   h2: (props) => <h4 {...props} className="font-bold text-base mt-3 mb-1" />,
   h3: (props) => <h5 {...props} className="font-bold text-sm mt-2 mb-1" />,
@@ -52,7 +52,13 @@ const markdown = {
   td: (props) => <td {...props} className="border border-border px-2 py-1" />,
 };
 
-export default function MessageBubble({ message, isUser }) {
+export default function MessageBubble({
+  message,
+  isUser,
+}: {
+  message: string;
+  isUser: boolean;
+}) {
   return (
     <div
       className={`w-full ${

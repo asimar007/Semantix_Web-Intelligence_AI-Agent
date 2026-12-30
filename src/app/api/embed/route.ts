@@ -4,7 +4,7 @@ import { storeChunks } from "@/lib/vectorStore";
 
 export const maxDuration = 300;
 
-export async function POST(req) {
+export async function POST(req: Request) {
   const { content, url } = await req.json();
 
   if (!content || !url) {

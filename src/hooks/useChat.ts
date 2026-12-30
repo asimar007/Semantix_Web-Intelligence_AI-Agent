@@ -1,11 +1,17 @@
 import { useState, useRef, useEffect } from "react";
 
-export function useChat(currentUrl) {
-  const [messages, setMessages] = useState([]);
+export type Message = {
+  text: string;
+  isUser: boolean;
+  timestamp: number;
+};
+
+export function useChat(currentUrl: string) {
+  const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const messagesEndRef = useRef(null);
-  const inputRef = useRef(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -29,7 +35,7 @@ export function useChat(currentUrl) {
     }
   }, [currentUrl]);
 
-  const sendMessage = async (messageText) => {
+  const sendMessage = async (messageText: string) => {
     if (!messageText.trim() || isLoading) return;
 
     setInputValue("");
@@ -66,7 +72,7 @@ export function useChat(currentUrl) {
           timestamp: Date.now(),
         },
       ]);
-    } catch (error) {
+    } catch {
       setMessages((prev) => [
         ...prev,
         {

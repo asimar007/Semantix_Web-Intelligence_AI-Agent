@@ -6,24 +6,28 @@ const MAX_CHUNKS = 50;
 const MIN_CHUNK = 50;
 const SEPARATORS = ["\n\n", "\n", " ", ""];
 
-let client;
+let client: GoogleGenAI | undefined;
 const ai = () =>
   (client ??= new GoogleGenAI({ apiKey: process.env.GOOGLE_API_KEY }));
 
 // Split on the coarsest separator that fits, falling back to finer ones.
-function splitRecursive(text, size, separators) {
+function splitRecursive(
+  text: string,
+  size: number,
+  separators: string[]
+): string[] {
   if (text.length <= size) return [text];
 
   const [separator, ...rest] = separators;
   if (separator === undefined) {
-    const pieces = [];
+    const pieces: string[] = [];
     for (let i = 0; i < text.length; i += size) {
       pieces.push(text.slice(i, i + size));
     }
     return pieces;
   }
 
-  const out = [];
+  const out: string[] = [];
   let buffer = "";
   const flush = () => {
     if (buffer) out.push(buffer);
@@ -50,7 +54,7 @@ function splitRecursive(text, size, separators) {
   return out;
 }
 
-export function chunkText(text, chunkSize = 800, overlap = 100) {
+export function chunkText(text: unknown, chunkSize = 800, overlap = 100) {
   if (!text || typeof text !== "string") return [];
 
   const body = text.slice(0, MAX_TEXT);
@@ -62,7 +66,7 @@ export function chunkText(text, chunkSize = 800, overlap = 100) {
     .slice(0, MAX_CHUNKS);
 }
 
-export async function createEmbedding(text) {
+export async function createEmbedding(text: string): Promise<number[]> {
   if (!text?.trim()) throw new Error("Text is required for embedding");
   if (!process.env.GOOGLE_API_KEY)
     throw new Error("Google API key not configured");
@@ -73,13 +77,13 @@ export async function createEmbedding(text) {
       contents: text.trim(),
     });
 
-    return response.embeddings[0].values;
+    return response.embeddings![0].values!;
   } catch (error) {
-    throw new Error(`Failed to create embedding: ${error.message}`);
+    throw new Error(`Failed to create embedding: ${(error as Error).message}`);
   }
 }
 
-export async function createEmbeddings(textArray) {
+export async function createEmbeddings(textArray: string[]): Promise<number[][]> {
   if (!Array.isArray(textArray) || textArray.length === 0) {
     throw new Error("TextArray must be a non-empty array");
   }
@@ -93,8 +97,8 @@ export async function createEmbeddings(textArray) {
       contents: textArray.slice(0, MAX_CHUNKS),
     });
 
-    return response.embeddings.map((embedding) => embedding.values);
+    return response.embeddings!.map((embedding) => embedding.values!);
   } catch (error) {
-    throw new Error(`Failed to create embeddings: ${error.message}`);
+    throw new Error(`Failed to create embeddings: ${(error as Error).message}`);
   }
 }

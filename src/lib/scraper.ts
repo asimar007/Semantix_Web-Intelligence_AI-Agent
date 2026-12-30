@@ -24,7 +24,7 @@ const MAIN_SELECTORS = [
   ".article-content",
 ];
 
-function normalizeUrl(u) {
+function normalizeUrl(u: string) {
   try {
     const url = new URL(u);
     url.hash = "";
@@ -38,12 +38,12 @@ function normalizeUrl(u) {
   }
 }
 
-function collectLinks($, baseUrl) {
+function collectLinks($: cheerio.CheerioAPI, baseUrl: string) {
   const baseHost = new URL(baseUrl).hostname;
-  const emails = new Set();
-  const extLinks = new Set();
-  const intLinks = new Set();
-  const images = new Set();
+  const emails = new Set<string>();
+  const extLinks = new Set<string>();
+  const intLinks = new Set<string>();
+  const images = new Set<string>();
 
   $("a[href]").each((_, el) => {
     const raw = $(el).attr("href");
@@ -85,8 +85,13 @@ function collectLinks($, baseUrl) {
   return { emails, extLinks, intLinks, images };
 }
 
-function buildLinkBlock({ emails, extLinks, intLinks, images }) {
-  const lines = [];
+function buildLinkBlock({
+  emails,
+  extLinks,
+  intLinks,
+  images,
+}: ReturnType<typeof collectLinks>) {
+  const lines: string[] = [];
   if (emails.size) lines.push("\n--- Emails ---", ...emails);
   if (intLinks.size)
     lines.push(
@@ -103,7 +108,7 @@ function buildLinkBlock({ emails, extLinks, intLinks, images }) {
   return lines.length ? "\n\n" + lines.join("\n") : "";
 }
 
-function extractMainText($) {
+function extractMainText($: cheerio.CheerioAPI) {
   UNWANTED.forEach((sel) => $(sel).remove());
 
   let best = "";
@@ -127,7 +132,7 @@ function extractMainText($) {
 // ponytail: static HTML only, no JS execution. Client-rendered pages come back
 // thin and the /api/scrape route rejects them. Add a headless browser only if
 // that turns out to matter.
-export async function scrapeWebsite(url) {
+export async function scrapeWebsite(url: string) {
   const res = await fetch(url, {
     headers: { "User-Agent": USER_AGENT },
     signal: AbortSignal.timeout(10000),

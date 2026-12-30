@@ -1,7 +1,17 @@
+import type { RefObject } from "react";
 import { Bot } from "lucide-react";
+import type { Message } from "@/hooks/useChat";
 import MessageBubble from "./MessageBubble";
 
-export default function MessageList({ messages, isLoading, messagesEndRef }) {
+export default function MessageList({
+  messages,
+  isLoading,
+  messagesEndRef,
+}: {
+  messages: Message[];
+  isLoading: boolean;
+  messagesEndRef: RefObject<HTMLDivElement | null>;
+}) {
   return (
     <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-muted-foreground/20 scrollbar-track-transparent">
       {messages.length === 0 && (
