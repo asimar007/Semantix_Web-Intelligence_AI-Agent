@@ -3,7 +3,6 @@ import { useState, useRef, useEffect } from "react";
 export type Message = {
   text: string;
   isUser: boolean;
-  timestamp: number;
 };
 
 export function useChat(currentUrl: string) {
@@ -35,7 +34,6 @@ export function useChat(currentUrl: string) {
       {
         text: messageText,
         isUser: true,
-        timestamp: Date.now(),
       },
     ]);
 
@@ -61,7 +59,6 @@ export function useChat(currentUrl: string) {
             data.error ||
             "Something went wrong. Please try again.",
           isUser: false,
-          timestamp: Date.now(),
         },
       ]);
     } catch {
@@ -70,7 +67,6 @@ export function useChat(currentUrl: string) {
         {
           text: "Failed to send message. Please check your connection.",
           isUser: false,
-          timestamp: Date.now(),
         },
       ]);
     } finally {

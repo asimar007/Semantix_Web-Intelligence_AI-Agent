@@ -50,8 +50,6 @@ The application is perfect for developers, researchers, content analysts, and an
 
 - **Lucide React** - Icon library
 
-- **Radix UI** - Headless primitives (Slot)
-
 ### Backend & AI
 
 - **Google Gemini AI** - Text embeddings and language generation
