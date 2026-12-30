@@ -7,17 +7,8 @@ export type Message = {
 };
 
 export function useChat(currentUrl: string) {
-  const [messages, setMessages] = useState<Message[]>(() =>
-    currentUrl
-      ? [
-          {
-            text: `👋 I've analyzed ${currentUrl}.\n Ask me anything about the website!`,
-            isUser: false,
-            timestamp: Date.now(),
-          },
-        ]
-      : []
-  );
+  // Starts empty: MessageList shows suggested questions until the first one.
+  const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);

@@ -41,6 +41,8 @@ export default function ChatInterface({
         messages={messages}
         isLoading={isLoading}
         messagesEndRef={messagesEndRef}
+        currentUrl={currentUrl}
+        onSendMessage={sendMessage}
       />
 
       <ChatInput
