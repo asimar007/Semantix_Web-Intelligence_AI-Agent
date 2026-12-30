@@ -63,7 +63,13 @@ export default function ChatInput({
               rows={1}
               className="flex-1 bg-transparent border-none focus-visible:ring-0 focus-visible:ring-offset-0 text-foreground placeholder-muted-foreground min-h-[44px] max-h-[200px] py-3 px-4 resize-none text-[15px] leading-relaxed scrollbar-hide shadow-none"
               onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
+                // isComposing: Enter that confirms an IME word (Japanese,
+                // Chinese) must not send the message.
+                if (
+                  e.key === "Enter" &&
+                  !e.shiftKey &&
+                  !e.nativeEvent.isComposing
+                ) {
                   e.preventDefault();
                   handleSubmit(e);
                 }

@@ -4,21 +4,31 @@ import { Logo } from "./Logo";
 import { NavMenu } from "./NavMenu";
 import ThemeToggle from "../ThemeToggle";
 
-const Navbar = () => {
+// minimal: the playground header, with only the logo (linking home) and theme toggle.
+const Navbar = ({ minimal = false }: { minimal?: boolean }) => {
   return (
     <nav className="fixed z-10 top-6 inset-x-4 h-14 sm:h-16 bg-background/50 backdrop-blur-sm border dark:border-slate-700/70 max-w-screen-xl mx-auto rounded-full">
       <div className="h-full flex items-center justify-between mx-auto px-4">
-        <Logo />
+        {minimal ? (
+          <Link href="/">
+            <Logo />
+          </Link>
+        ) : (
+          <Logo />
+        )}
 
         {/* Desktop Menu */}
-        <NavMenu className="hidden md:block" />
+        {!minimal && <NavMenu className="hidden md:block" />}
 
         <div className="flex items-center gap-3">
           <ThemeToggle />
-          {/* Hide the link, not just the button, so mobile has no empty tab stop */}
-          <Link href="/playground" className="hidden sm:inline-flex">
-            <Button className="rounded-full cursor-pointer">Get Started</Button>
-          </Link>
+          {!minimal && (
+            // asChild renders one link styled as a button: a single tab stop,
+            // and `hidden` removes it on mobile.
+            <Button asChild className="hidden sm:inline-flex rounded-full">
+              <Link href="/playground">Get Started</Link>
+            </Button>
+          )}
         </div>
       </div>
     </nav>

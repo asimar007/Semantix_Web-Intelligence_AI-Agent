@@ -16,27 +16,28 @@ const Hero = () => {
             web content using embeddings and vector search.
           </p>
           <div className="mt-8 flex flex-col sm:flex-row items-center sm:justify-center gap-4">
-            <Link href="/playground" className="w-full sm:w-auto">
-              <Button
-                size="lg"
-                className="w-full sm:w-auto rounded-full text-base cursor-pointer"
-              >
-                Get Started <ArrowUpRight className="!h-5 !w-5" />
-              </Button>
-            </Link>
-            <Link
-              href="https://github.com/asimar007/Semantix_Web-Intelligence_AI-Agent"
-              target="_blank"
-              className="w-full sm:w-auto"
+            <Button
+              asChild
+              size="lg"
+              className="w-full sm:w-auto rounded-full text-base"
             >
-              <Button
-                variant="outline"
-                size="lg"
-                className="w-full sm:w-auto rounded-full text-base shadow-none cursor-pointer"
+              <Link href="/playground">
+                Get Started <ArrowUpRight className="!h-5 !w-5" />
+              </Link>
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              size="lg"
+              className="w-full sm:w-auto rounded-full text-base shadow-none"
+            >
+              <Link
+                href="https://github.com/asimar007/Semantix_Web-Intelligence_AI-Agent"
+                target="_blank"
               >
                 <GithubIcon className="!h-5 !w-5" /> Github
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PlaygroundHeader } from "@/components/PlaygroundHeader";
+import { Navbar } from "@/components/navbar";
 import { Button } from "@/components/ui/button";
 import ChatInterface from "@/components/chat/ChatInterface";
 import ProcessingTerminal from "@/components/ProcessingTerminal";
@@ -69,7 +69,7 @@ export default function PlaygroundPage() {
       {/* Header Component - Always visible */}
       <div className="fixed top-0 left-0 right-0 z-50 p-4 flex justify-center pointer-events-none">
         <div className="pointer-events-auto w-full max-w-screen-xl">
-          <PlaygroundHeader />
+          <Navbar minimal />
         </div>
       </div>
 
