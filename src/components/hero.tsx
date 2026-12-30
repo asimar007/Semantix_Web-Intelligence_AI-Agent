@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { ArrowUpRight, Github } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { GithubIcon } from "@/components/icons";
 
 const Hero = () => {
   return (
@@ -33,7 +34,7 @@ const Hero = () => {
                 size="lg"
                 className="w-full sm:w-auto rounded-full text-base shadow-none cursor-pointer"
               >
-                <Github className="!h-5 !w-5" /> Github
+                <GithubIcon className="!h-5 !w-5" /> Github
               </Button>
             </Link>
           </div>

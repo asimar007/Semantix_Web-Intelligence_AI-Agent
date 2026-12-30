@@ -78,7 +78,7 @@ export async function storeChunks(
   }));
 
   for (let i = 0; i < vectors.length; i += UPSERT_BATCH) {
-    await ns.upsert(vectors.slice(i, i + UPSERT_BATCH));
+    await ns.upsert({ records: vectors.slice(i, i + UPSERT_BATCH) });
   }
 
   return { success: true, chunks_stored: vectors.length };

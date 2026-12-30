@@ -94,7 +94,9 @@ export default function PlaygroundPage() {
         // Full Screen Chat View
         <div className="fixed inset-0 top-0 pt-[88px] pb-4 px-4 bg-background animate-in fade-in duration-300">
           <div className="h-full w-full max-w-5xl mx-auto rounded-3xl overflow-hidden border border-border/50 shadow-2xl bg-background/50 backdrop-blur-sm">
+            {/* key: a new URL remounts the chat, so useChat starts a fresh conversation */}
             <ChatInterface
+              key={currentUrl}
               currentUrl={currentUrl}
               onClose={() => setCurrentUrl("")}
             />

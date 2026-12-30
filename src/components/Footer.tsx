@@ -1,4 +1,4 @@
-import { GithubIcon, TwitterIcon } from "lucide-react";
+import { GithubIcon, XIcon } from "@/components/icons";
 import Link from "next/link";
 
 const Footer = () => {
@@ -19,7 +19,7 @@ const Footer = () => {
               target="_blank"
               aria-label="Asim on X"
             >
-              <TwitterIcon className="h-5 w-5" />
+              <XIcon className="h-5 w-5" />
             </Link>
             <Link
               href="https://github.com/asimar007/Semantix_Web-Intelligence_AI-Agent"

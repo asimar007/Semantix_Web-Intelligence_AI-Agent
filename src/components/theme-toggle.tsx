@@ -3,15 +3,14 @@
 import { MoonIcon, SunIcon } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Button } from "./ui/button";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+
+const noop = () => () => {};
 
 const ThemeToggle = () => {
-  const [mounted, setMounted] = useState(false);
+  // false during SSR and hydration, true after: avoids a theme mismatch.
+  const mounted = useSyncExternalStore(noop, () => true, () => false);
   const { resolvedTheme, setTheme } = useTheme();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   if (!mounted) {
     return <Button variant="outline" size="icon" aria-label="Toggle theme" />;
