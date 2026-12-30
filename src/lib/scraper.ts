@@ -1,3 +1,5 @@
+import { lookup } from "node:dns/promises";
+import { BlockList } from "node:net";
 import * as cheerio from "cheerio";
 
 const USER_AGENT =
@@ -5,6 +7,32 @@ const USER_AGENT =
 
 const MAX_LINKS = 20;
 const MAX_IMAGES = 15;
+const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_REDIRECTS = 3;
+const TIMEOUT_MS = 10000;
+
+// Addresses no public website lives on. IPv4-mapped IPv6 addresses
+// (::ffff:10.0.0.1) are matched by the IPv4 rules automatically.
+const PRIVATE = new BlockList();
+for (const [network, prefix] of [
+  ["0.0.0.0", 8], // "this network"
+  ["10.0.0.0", 8], // private
+  ["100.64.0.0", 10], // carrier-grade NAT
+  ["127.0.0.0", 8], // loopback
+  ["169.254.0.0", 16], // link-local, cloud metadata
+  ["172.16.0.0", 12], // private
+  ["192.0.0.0", 24], // protocol assignments
+  ["192.168.0.0", 16], // private
+  ["198.18.0.0", 15], // benchmarking
+  ["224.0.0.0", 3], // multicast and reserved
+] as const) {
+  PRIVATE.addSubnet(network, prefix, "ipv4");
+}
+PRIVATE.addAddress("::", "ipv6"); // unspecified
+PRIVATE.addAddress("::1", "ipv6"); // loopback
+PRIVATE.addSubnet("fc00::", 7, "ipv6"); // unique local
+PRIVATE.addSubnet("fe80::", 10, "ipv6"); // link-local
+PRIVATE.addSubnet("ff00::", 8, "ipv6"); // multicast
 
 const UNWANTED = [
   "script",
@@ -24,17 +52,39 @@ const MAIN_SELECTORS = [
   ".article-content",
 ];
 
-function normalizeUrl(u: string) {
+// Rejects anything but http(s) to a public address, so users cannot make the
+// server read localhost, the private network or cloud metadata endpoints.
+// shortcut: checks DNS, then fetch resolves again, so a host whose DNS flips
+// between the two (DNS rebinding) gets through. Pin the checked address with
+// an undici dispatcher if this runs next to sensitive internal services.
+export async function assertPublicUrl(url: URL) {
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    throw new Error("Only http and https addresses are supported");
+  }
+  const host = url.hostname.replace(/^\[|\]$/g, "");
+  const addresses = await lookup(host, { all: true }).catch(() => {
+    throw new Error(`Could not find ${url.hostname}`);
+  });
+  for (const { address, family } of addresses) {
+    if (PRIVATE.check(address, family === 6 ? "ipv6" : "ipv4")) {
+      throw new Error("Addresses on private networks are not allowed");
+    }
+  }
+}
+
+// Absolute http(s) URL without hash or trailing slash. Null for javascript:,
+// tel:, data: and anything that does not parse, so one bad link is skipped.
+function toHttpUrl(raw: string, base: string): URL | null {
   try {
-    const url = new URL(u);
+    const url = new URL(raw, base);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
     url.hash = "";
-    // Optional: ensure no trailing slash except root
     if (url.pathname !== "/" && url.pathname.endsWith("/")) {
       url.pathname = url.pathname.slice(0, -1);
     }
-    return url.href;
+    return url;
   } catch {
-    return u;
+    return null;
   }
 }
 
@@ -54,27 +104,17 @@ function collectLinks($: cheerio.CheerioAPI, baseUrl: string) {
       return;
     }
 
-    const absolute = normalizeUrl(
-      raw.startsWith("http") ? raw : new URL(raw, baseUrl).href
-    );
-
-    try {
-      const host = new URL(absolute).hostname;
-      if (host === baseHost) intLinks.add(absolute);
-      else extLinks.add(absolute);
-    } catch {
-      /* ignore invalid */
-    }
+    const url = toHttpUrl(raw, baseUrl);
+    if (!url) return;
+    (url.hostname === baseHost ? intLinks : extLinks).add(url.href);
   });
 
   $("img[src]").each((_, el) => {
     const src = $(el).attr("src");
-    if (!src) return;
-    const absolute = normalizeUrl(
-      src.startsWith("http") ? src : new URL(src, baseUrl).href
-    );
+    const url = src ? toHttpUrl(src, baseUrl) : null;
+    if (!url) return;
     const alt = $(el).attr("alt");
-    images.add(alt ? `${absolute} (${alt})` : absolute);
+    images.add(alt ? `${url.href} (${alt})` : url.href);
   });
 
   // Emails from text
@@ -129,23 +169,84 @@ function extractMainText($: cheerio.CheerioAPI) {
   return best;
 }
 
+const networkError = (error: unknown): never => {
+  throw new Error(
+    (error as Error).name === "TimeoutError"
+      ? "The website took too long to respond"
+      : "Could not reach the website"
+  );
+};
+
+// Follows redirects by hand so every hop passes assertPublicUrl, and reads at
+// most MAX_BYTES so a huge or endless response cannot exhaust memory.
+async function fetchHtml(start: URL) {
+  const signal = AbortSignal.timeout(TIMEOUT_MS);
+  let url = start;
+  let res: Response;
+
+  for (let hops = 0; ; hops++) {
+    await assertPublicUrl(url);
+    res = await fetch(url, {
+      headers: { "User-Agent": USER_AGENT },
+      redirect: "manual",
+      signal,
+    }).catch(networkError);
+
+    const location = res.headers.get("location");
+    if (res.status < 300 || res.status >= 400 || !location) break;
+    if (hops === MAX_REDIRECTS) {
+      throw new Error("The website redirected too many times");
+    }
+    await res.body?.cancel();
+    url = new URL(location, url);
+  }
+
+  if (!res.ok) {
+    throw new Error(`Failed to fetch ${url.href}: ${res.status} ${res.statusText}`);
+  }
+  const type = res.headers.get("content-type");
+  if (type && !/html/i.test(type)) {
+    throw new Error("This address is not a web page");
+  }
+
+  const reader = res.body?.getReader();
+  if (!reader) return { html: "", url };
+
+  const decoder = new TextDecoder();
+  let html = "";
+  let bytes = 0;
+  while (bytes < MAX_BYTES) {
+    const { done, value } = await reader.read().catch(networkError);
+    if (done) return { html: html + decoder.decode(), url };
+    bytes += value.length;
+    html += decoder.decode(value, { stream: true });
+  }
+  // shortcut: pages over MAX_BYTES are cut off, not rejected. The main text
+  // is almost always near the top; reject instead if that proves wrong.
+  await reader.cancel().catch(() => {});
+  return { html, url };
+}
+
+// Page text plus its links, with line breaks kept so chunkText can split on
+// paragraphs and lines.
+export function htmlToText(html: string, pageUrl: string) {
+  const $ = cheerio.load(html);
+  // Collect before extractMainText, which strips ad/popup nodes off the DOM.
+  const links = collectLinks($, pageUrl);
+  const content = extractMainText($);
+
+  return (content + buildLinkBlock(links))
+    .replace(/[^\S\n]+/g, " ")
+    .replace(/ ?\n ?/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 // ponytail: static HTML only, no JS execution. Client-rendered pages come back
 // thin and the /api/scrape route rejects them. Add a headless browser only if
 // that turns out to matter.
 export async function scrapeWebsite(url: string) {
-  const res = await fetch(url, {
-    headers: { "User-Agent": USER_AGENT },
-    signal: AbortSignal.timeout(10000),
-  });
-
-  if (!res.ok) {
-    throw new Error(`Failed to fetch ${url}: ${res.status} ${res.statusText}`);
-  }
-
-  const $ = cheerio.load(await res.text());
-  // Collect before extractMainText, which strips ad/popup nodes off the DOM.
-  const links = collectLinks($, url);
-  const content = extractMainText($);
-
-  return (content + buildLinkBlock(links)).replace(/\s+/g, " ").trim();
+  const page = await fetchHtml(new URL(url));
+  // Resolve relative links against the final address, after redirects.
+  return htmlToText(page.html, page.url.href);
 }
