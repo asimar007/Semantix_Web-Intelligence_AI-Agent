@@ -24,6 +24,8 @@ _Interactive chat interface for querying processed website content_
 
 - [Usage](#usage)
 
+- [API Routes](#api-routes)
+
 - [Getting Started](#getting-started)
 
 - [Prerequisites](#prerequisites)
@@ -40,7 +42,7 @@ The application is perfect for developers, researchers, content analysts, and an
 
 ### Frontend
 
-- **Next.js 15** - React framework with App Router
+- **Next.js 16** - React framework with App Router
 
 - **React 19** - UI library with latest features
 
@@ -67,6 +69,8 @@ The application is perfect for developers, researchers, content analysts, and an
 - Extracts main content plus links, images, and contact emails
 
 - Automatic content cleaning and optimization
+
+- Public http(s) addresses only: localhost, private networks and cloud metadata addresses are refused, and every redirect is checked the same way
 
 - Pages that render entirely in JavaScript are not supported
 
@@ -143,6 +147,65 @@ Building Semantix taught me valuable lessons about integrating modern web techno
 4.  **Explore**: Use natural language to explore and discover insights from the processed content
 
 The platform automatically handles content extraction, chunking, embedding generation, and vector storage, providing a seamless experience for users to interact with web content intelligently.
+
+## API Routes
+
+The playground uses two routes. Both take and return JSON. On failure they return `{ "error": "<message>" }` with a non-200 status.
+
+These routes have no login and no rate limit. Before sharing a deployment widely, add a rate limit, for example a Vercel Firewall rule on `/api/*`.
+
+### `POST /api/process`
+
+Scrapes a website on the server, splits its text into chunks, embeds them with Gemini and stores them in Pinecone. Processing the same URL again replaces what was stored for it.
+
+Request:
+
+```json
+{ "url": "https://example.com" }
+```
+
+Response (200):
+
+```json
+{ "url": "https://example.com/" }
+```
+
+The returned `url` is the normalized address the content is stored under. Send exactly this value to `/api/chat`.
+
+| Status | When                                                                                                                                                               |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 400    | `url` is missing or is not a valid URL                                                                                                                             |
+| 422    | The page cannot be used: not http(s), a private-network address, unknown or unreachable host, no answer within 10 seconds, not HTML, more than 3 redirects, an error status from the site, or too little text |
+| 500    | Embedding or storing failed. Details are in the server log                                                                                                         |
+
+Limits:
+
+- Reads the first 5 MB of the page, and uses the first 50,000 characters of its text
+- Stores at most 50 chunks of up to 800 characters per site
+- Runs for at most 300 seconds (`maxDuration`)
+
+### `POST /api/chat`
+
+Answers a question from the 5 stored chunks that are closest to it.
+
+Request:
+
+```json
+{ "query": "What does this site offer?", "url": "https://example.com/" }
+```
+
+Response (200):
+
+```json
+{ "response": "Markdown answer" }
+```
+
+If nothing is stored for `url`, `response` says so instead of answering.
+
+| Status | When                                                                 |
+| ------ | -------------------------------------------------------------------- |
+| 400    | `query` or `url` is missing, or `query` is longer than 2,000 characters |
+| 500    | Gemini or Pinecone failed. Details are in the server log             |
 
 ## Getting Started
 
