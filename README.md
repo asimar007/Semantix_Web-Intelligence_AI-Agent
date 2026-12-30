@@ -4,11 +4,11 @@ An AI-powered web intelligence platform that transforms websites into searchable
 
 ## Screenshots
 
-![Semantix Landing Page](/public/images/landing-page.png)
+![Semantix Landing Page](/public/images/landing-page.webp)
 
 _Landing page showcasing the main features and value proposition_
 
-![Chat Interface](/public/images/chat-interface.png)
+![Chat Interface](/public/images/chat-interface.webp)
 
 _Interactive chat interface for querying processed website content_
 

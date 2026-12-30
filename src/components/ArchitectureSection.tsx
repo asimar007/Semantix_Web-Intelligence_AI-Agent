@@ -1,10 +1,10 @@
 import Image from "next/image";
 
 const stack = [
-  { src: "/images/NextJS.png", name: "Next.js 16", role: "React 19 with App Router" },
-  { src: "/images/GoogleGemini.png", name: "Google Gemini", role: "AI embeddings & processing" },
-  // Opaque white-background PNG: clipped to a disc so it reads as a mark.
-  { src: "/images/pinecone.png", name: "Pinecone", role: "Vector database storage", round: true },
+  { src: "/images/nextjs.webp", name: "Next.js 16", role: "React 19 with App Router" },
+  { src: "/images/google-gemini.webp", name: "Google Gemini", role: "AI embeddings & processing" },
+  // Opaque white-background image: clipped to a disc so it reads as a mark.
+  { src: "/images/pinecone.webp", name: "Pinecone", role: "Vector database storage", round: true },
   { src: "/images/cheerio.svg", name: "Cheerio", role: "HTML parsing & content extraction" },
 ];
 
