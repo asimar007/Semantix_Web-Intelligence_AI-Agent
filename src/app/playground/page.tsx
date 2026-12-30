@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PlaygroundHeader } from "@/components/playgroundHeader";
+import { PlaygroundHeader } from "@/components/PlaygroundHeader";
 import { Button } from "@/components/ui/button";
 import ChatInterface from "@/components/chat/ChatInterface";
 import ProcessingTerminal from "@/components/ProcessingTerminal";

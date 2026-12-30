@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Logo } from "./navbar/logo";
-import ThemeToggle from "./theme-toggle";
+import { Logo } from "./navbar/Logo";
+import ThemeToggle from "./ThemeToggle";
 
 export function PlaygroundHeader() {
   return (

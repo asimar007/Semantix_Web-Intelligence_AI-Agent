@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Logo } from "./logo";
-import { NavMenu } from "./nav-menu";
-import ThemeToggle from "../theme-toggle";
+import { Logo } from "./Logo";
+import { NavMenu } from "./NavMenu";
+import ThemeToggle from "../ThemeToggle";
 
 const Navbar = () => {
   return (
