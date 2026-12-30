@@ -20,7 +20,8 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" data-scroll-behavior="smooth">
-      <body className={inter.className}>
+      {/* Extensions such as Grammarly add attributes to <body> before hydration. */}
+      <body className={inter.className} suppressHydrationWarning>
         <div className="md:flex">
           <Sidebar />
           <main className="min-w-0 flex-1">{children}</main>
