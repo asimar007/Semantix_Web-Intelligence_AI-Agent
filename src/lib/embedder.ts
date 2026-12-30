@@ -2,7 +2,7 @@ import { GoogleGenAI } from "@google/genai";
 
 const MODEL = "gemini-embedding-001";
 const MAX_TEXT = 50000;
-const MAX_CHUNKS = 50;
+const MAX_CHUNKS = 50; // one embedContent batch; Gemini allows up to 100
 const MIN_CHUNK = 50;
 const SEPARATORS = ["\n\n", "\n", " ", ""];
 
@@ -66,23 +66,6 @@ export function chunkText(text: unknown, chunkSize = 800, overlap = 100) {
     .slice(0, MAX_CHUNKS);
 }
 
-export async function createEmbedding(text: string): Promise<number[]> {
-  if (!text?.trim()) throw new Error("Text is required for embedding");
-  if (!process.env.GOOGLE_API_KEY)
-    throw new Error("Google API key not configured");
-
-  try {
-    const response = await ai().models.embedContent({
-      model: MODEL,
-      contents: text.trim(),
-    });
-
-    return response.embeddings![0].values!;
-  } catch (error) {
-    throw new Error(`Failed to create embedding: ${(error as Error).message}`);
-  }
-}
-
 export async function createEmbeddings(textArray: string[]): Promise<number[][]> {
   if (!Array.isArray(textArray) || textArray.length === 0) {
     throw new Error("TextArray must be a non-empty array");
@@ -94,11 +77,16 @@ export async function createEmbeddings(textArray: string[]): Promise<number[][]>
     // embedContent takes a batch and returns embeddings in the same order.
     const response = await ai().models.embedContent({
       model: MODEL,
-      contents: textArray.slice(0, MAX_CHUNKS),
+      contents: textArray,
     });
 
     return response.embeddings!.map((embedding) => embedding.values!);
   } catch (error) {
     throw new Error(`Failed to create embeddings: ${(error as Error).message}`);
   }
+}
+
+export async function createEmbedding(text: string): Promise<number[]> {
+  if (!text?.trim()) throw new Error("Text is required for embedding");
+  return (await createEmbeddings([text.trim()]))[0];
 }

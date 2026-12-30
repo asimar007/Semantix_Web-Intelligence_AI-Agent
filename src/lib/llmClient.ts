@@ -6,10 +6,10 @@ const ai = () =>
 
 export async function generateResponse(
   query: string,
-  contextChunks: { text: string }[],
+  contextChunks: string[],
   url: string
 ) {
-  const context = contextChunks.map((chunk) => chunk.text).join("\n\n");
+  const context = contextChunks.join("\n\n");
 
   const userPrompt = `Target Website Context (${url}):
 ${context}

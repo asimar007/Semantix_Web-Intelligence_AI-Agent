@@ -10,12 +10,8 @@ const DIMENSION = 3072;
 
 type ChunkMetadata = {
   url: string;
-  chunk_index: number;
-  timestamp: string;
-  chunk_length: number;
   text: string;
 };
-const UPSERT_BATCH = 100;
 
 // One Pinecone namespace per site. Namespace names have to be short ASCII and a
 // URL is neither, so key on a hash of it; the real URL stays in the metadata.
@@ -63,32 +59,22 @@ export async function storeChunks(
   // A URL scraped for the first time has no namespace yet; 404 is expected.
   await ns.deleteAll().catch(() => {});
 
-  const timestamp = new Date().toLocaleString();
-  const vectors = chunks.slice(0, embeddings.length).map((chunk, i) => ({
-    id: String(i),
-    values: embeddings[i],
-    metadata: {
-      url,
-      chunk_index: i,
-      timestamp,
-      chunk_length: chunk.length,
-      text: chunk,
-    },
-  }));
-
-  for (let i = 0; i < vectors.length; i += UPSERT_BATCH) {
-    await ns.upsert({ records: vectors.slice(i, i + UPSERT_BATCH) });
-  }
-
-  return { success: true, chunks_stored: vectors.length };
+  // chunkText caps a site at 50 chunks, so one upsert call is enough.
+  await ns.upsert({
+    records: chunks.map((text, i) => ({
+      id: String(i),
+      values: embeddings[i],
+      metadata: { url, text },
+    })),
+  });
 }
 
-// Search for similar chunks using query embedding
+// Text of the chunks closest to the query embedding
 export async function searchSimilarChunks(
   queryEmbedding: number[],
   topK: number,
   url: string
-) {
+): Promise<string[]> {
   const ns = await init(url);
 
   const { matches } = await ns.query({
@@ -98,15 +84,6 @@ export async function searchSimilarChunks(
     includeValues: false,
   });
 
-  // includeMetadata: true, so every match carries the metadata stored above.
-  return (matches ?? []).map(({ metadata, score }) => ({
-    text: metadata!.text,
-    metadata: {
-      url: metadata!.url,
-      chunk_index: metadata!.chunk_index,
-      timestamp: metadata!.timestamp,
-      chunk_length: metadata!.chunk_length,
-    },
-    distance: 1 - score!,
-  }));
+  // includeMetadata: true, so every match carries the text stored above.
+  return (matches ?? []).map(({ metadata }) => metadata!.text);
 }
