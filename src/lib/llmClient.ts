@@ -24,7 +24,7 @@ Instructions:
 5. ensure the response is complete and falls within the token limit.`;
 
   const response = await ai().models.generateContent({
-    model: "gemini-2.5-flash",
+    model: "gemini-3.5-flash-lite",
     contents: userPrompt,
     config: {
       systemInstruction: `You are Semantix AI, an advanced Web Intelligence Agent.

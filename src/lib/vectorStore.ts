@@ -25,24 +25,23 @@ const namespaceFor = (url: string) =>
 let indexPromise: Promise<Index<ChunkMetadata>> | null = null;
 
 async function connect() {
-  const { indexes } = await pinecone.listIndexes();
+  const { indexes } = await pinecone.indexes.list();
 
   if (!indexes?.some((index) => index.name === INDEX_NAME)) {
-    await pinecone.createIndex({
+    await pinecone.indexes.create({
       name: INDEX_NAME,
-      dimension: DIMENSION,
-      metric: "cosine",
-      spec: {
-        serverless: {
-          cloud: "aws",
-          region: "us-east-1",
+      // A schema of only the reserved `_values` field makes a plain vector index.
+      schema: {
+        fields: {
+          _values: { type: "dense_vector", dimension: DIMENSION, metric: "cosine" },
         },
       },
+      deployment: { deploymentType: "managed", cloud: "aws", region: "us-east-1" },
       waitUntilReady: true,
     });
   }
 
-  return pinecone.index<ChunkMetadata>(INDEX_NAME);
+  return pinecone.index<ChunkMetadata>({ name: INDEX_NAME });
 }
 
 async function init(url: string) {

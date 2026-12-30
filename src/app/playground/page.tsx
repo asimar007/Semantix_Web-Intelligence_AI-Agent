@@ -15,7 +15,7 @@ export default function PlaygroundPage() {
   const [currentStep, setCurrentStep] = useState(-1);
   const [processingError, setProcessingError] = useState("");
 
-  const handleUrlSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleUrlSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
     setProcessingError("");

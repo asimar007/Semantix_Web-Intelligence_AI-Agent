@@ -150,7 +150,7 @@ The platform automatically handles content extraction, chunking, embedding gener
 
 Before running this project, make sure you have:
 
-- **Node.js** (version 18 or higher)
+- **Node.js** (version 22 or higher)
 
 - **npm** or **yarn** package manager
 
