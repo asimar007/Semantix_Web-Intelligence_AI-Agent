@@ -243,7 +243,7 @@ export function htmlToText(html: string, pageUrl: string) {
 }
 
 // ponytail: static HTML only, no JS execution. Client-rendered pages come back
-// thin and the /api/scrape route rejects them. Add a headless browser only if
+// thin and the /api/process route rejects them. Add a headless browser only if
 // that turns out to matter.
 export async function scrapeWebsite(url: string) {
   const page = await fetchHtml(new URL(url));

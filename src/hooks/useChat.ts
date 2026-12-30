@@ -65,7 +65,10 @@ export function useChat(currentUrl: string) {
       setMessages((prev) => [
         ...prev,
         {
-          text: data.response || "Something went wrong. Please try again.",
+          text:
+            data.response ||
+            data.error ||
+            "Something went wrong. Please try again.",
           isUser: false,
           timestamp: Date.now(),
         },

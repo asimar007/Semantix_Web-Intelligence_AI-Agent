@@ -38,8 +38,8 @@ export default function PlaygroundPage() {
     setCurrentStep(2);
 
     try {
-      // Step 2: Fetch content
-      const scrapeResponse = await fetch("/api/scrape", {
+      // One request scrapes, embeds and stores the site on the server.
+      const response = await fetch("/api/process", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -47,32 +47,16 @@ export default function PlaygroundPage() {
         body: JSON.stringify({ url: url.trim() }),
       });
 
-      const scrapeData = await scrapeResponse.json();
+      // A platform error page (a timeout, say) is not JSON.
+      const data = await response.json().catch(() => ({}));
 
-      if (!scrapeResponse.ok) {
-        throw new Error(scrapeData.error || "Failed to scrape website");
-      }
-
-      // Step 4: Embed and store
-      setCurrentStep(4);
-      const embedResponse = await fetch("/api/embed", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          content: scrapeData.content,
-          url: url.trim(),
-        }),
-      });
-
-      if (!embedResponse.ok) {
-        const embedData = await embedResponse.json();
-        throw new Error(embedData.error || "Failed to embed content");
+      if (!response.ok || !data.url) {
+        throw new Error(data.error || "Failed to process website");
       }
 
       setCurrentStep(6);
-      setCurrentUrl(url.trim());
+      // The server's normalized URL is the key the content is stored under.
+      setCurrentUrl(data.url);
     } catch (error) {
       setProcessingError((error as Error).message);
     } finally {
@@ -154,8 +138,8 @@ export default function PlaygroundPage() {
               </form>
             </div>
 
-            {/* Processing Terminal */}
-            {isProcessing && (
+            {/* Processing Terminal: stays up after a failure to show the error */}
+            {(isProcessing || processingError) && (
               <div className="max-w-2xl mx-auto text-left">
                 <ProcessingTerminal
                   currentStep={currentStep}
