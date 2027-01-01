@@ -8,7 +8,7 @@ export const maxDuration = 300;
 // Scrape, chunk, embed and store a site in one request. The server scrapes the
 // page itself, so no caller can store invented text under a real site's URL.
 export async function POST(req: Request) {
-  const { url } = await req.json().catch(() => ({}));
+  const { url } = (await req.json().catch(() => null)) ?? {};
 
   if (typeof url !== "string" || !url.trim()) {
     return NextResponse.json({ error: "URL is required" }, { status: 400 });
@@ -17,6 +17,7 @@ export async function POST(req: Request) {
   let parsed: URL;
   try {
     parsed = new URL(url.trim());
+    parsed.hash = "";
   } catch {
     return NextResponse.json({ error: "Invalid URL format" }, { status: 400 });
   }
@@ -32,7 +33,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const chunks = content.length < 50 ? [] : chunkText(content);
+  const chunks = chunkText(content);
   if (!chunks.length) {
     return NextResponse.json(
       { error: "Unable to extract meaningful content from this website" },

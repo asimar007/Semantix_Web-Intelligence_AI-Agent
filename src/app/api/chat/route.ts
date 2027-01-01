@@ -7,7 +7,7 @@ import { generateResponse } from "@/lib/llmClient";
 const MAX_QUERY = 2000;
 
 export async function POST(req: Request) {
-  const { query, url } = await req.json().catch(() => ({}));
+  const { query, url } = (await req.json().catch(() => null)) ?? {};
 
   if (
     typeof query !== "string" ||

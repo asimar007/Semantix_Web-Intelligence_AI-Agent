@@ -49,7 +49,7 @@ export function useChat(currentUrl: string) {
         }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       setMessages((prev) => [
         ...prev,
