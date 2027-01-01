@@ -34,7 +34,7 @@ _Interactive chat interface for querying processed website content_
 
 ## About
 
-Semanix is a full-stack AI application designed to bridge the gap between static web content and intelligent, searchable knowledge. The platform allows users to input any website URL, automatically extracts and processes the content, and creates an interactive chat interface where users can ask questions about the website's content in natural language.
+Semantix is a full-stack AI application designed to bridge the gap between static web content and intelligent, searchable knowledge. The platform allows users to input any website URL, automatically extracts and processes the content, and creates an interactive chat interface where users can ask questions about the website's content in natural language.
 
 The application is perfect for developers, researchers, content analysts, and anyone who needs to quickly extract insights from websites efficiently. By combining advanced web scraping techniques with AI-powered semantic search, Semantix transforms how we interact with web content.
 
