@@ -1,8 +1,4 @@
-import { GoogleGenAI } from "@google/genai";
-
-let client: GoogleGenAI | undefined;
-const ai = () =>
-  (client ??= new GoogleGenAI({ apiKey: process.env.GOOGLE_API_KEY }));
+import { getGoogleAI } from "./googleAI.ts";
 
 export async function generateResponse(
   query: string,
@@ -23,7 +19,7 @@ Instructions:
 4. If the answer is NOT in the context, politely state that the information is not available in the processed content.
 5. ensure the response is complete and falls within the token limit.`;
 
-  const response = await ai().models.generateContent({
+  const response = await getGoogleAI().models.generateContent({
     model: "gemini-3.5-flash-lite",
     contents: userPrompt,
     config: {

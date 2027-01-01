@@ -1,14 +1,10 @@
-import { GoogleGenAI } from "@google/genai";
+import { getGoogleAI } from "./googleAI.ts";
 
 const MODEL = "gemini-embedding-001";
 const MAX_TEXT = 50000;
 const MAX_CHUNKS = 50; // one embedContent batch; Gemini allows up to 100
 const MIN_CHUNK = 50;
 const SEPARATORS = ["\n\n", "\n", " ", ""];
-
-let client: GoogleGenAI | undefined;
-const ai = () =>
-  (client ??= new GoogleGenAI({ apiKey: process.env.GOOGLE_API_KEY }));
 
 // Split on the coarsest separator that fits, falling back to finer ones.
 function splitRecursive(
@@ -70,12 +66,10 @@ export async function createEmbeddings(textArray: string[]): Promise<number[][]>
   if (!Array.isArray(textArray) || textArray.length === 0) {
     throw new Error("TextArray must be a non-empty array");
   }
-  if (!process.env.GOOGLE_API_KEY)
-    throw new Error("Google API key not configured");
 
   try {
     // embedContent takes a batch and returns embeddings in the same order.
-    const response = await ai().models.embedContent({
+    const response = await getGoogleAI().models.embedContent({
       model: MODEL,
       contents: textArray,
     });
