@@ -27,9 +27,9 @@ const features = [
   },
   {
     icon: ChartPie,
-    title: "Transparent processing",
+    title: "Clear processing feedback",
     description:
-      "A step-by-step view that tracks the real scrape, embed, and store pipeline as it runs.",
+      "Simple status and error reporting while the server scrapes, embeds, and indexes the page.",
   },
   {
     icon: Zap,

@@ -10,7 +10,6 @@ export default function Playground({ initialUrl }: { initialUrl: string }) {
   const [currentUrl, setCurrentUrl] = useState("");
   // A ?url= arrival starts processing at once, so start in that state.
   const [isProcessing, setIsProcessing] = useState(Boolean(initialUrl));
-  const [currentStep, setCurrentStep] = useState(initialUrl ? 2 : -1);
   const [processingError, setProcessingError] = useState("");
 
   // One request scrapes, embeds and stores the site on the server.
@@ -32,7 +31,6 @@ export default function Playground({ initialUrl }: { initialUrl: string }) {
         throw new Error(data.error || "Failed to process website");
       }
 
-      setCurrentStep(6);
       // The server's normalized URL is the key the content is stored under.
       setCurrentUrl(data.url);
     } catch (error) {
@@ -56,7 +54,6 @@ export default function Playground({ initialUrl }: { initialUrl: string }) {
     e.preventDefault();
     setProcessingError("");
     setIsProcessing(true);
-    setCurrentStep(2);
     processUrl(url);
   };
 
@@ -96,10 +93,7 @@ export default function Playground({ initialUrl }: { initialUrl: string }) {
       {/* Stays up after a failure to show the error */}
       {(isProcessing || processingError) && (
         <div className="mt-4">
-          <ProcessingTerminal
-            currentStep={currentStep}
-            error={processingError}
-          />
+          <ProcessingTerminal error={processingError} />
         </div>
       )}
     </div>
