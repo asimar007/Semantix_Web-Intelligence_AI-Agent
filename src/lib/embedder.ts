@@ -2,7 +2,7 @@ import { getGoogleAI } from "./googleAI.ts";
 
 const MODEL = "gemini-embedding-001";
 const MAX_TEXT = 50000;
-const MAX_CHUNKS = 50; // one embedContent batch; Gemini allows up to 100
+export const MAX_CHUNKS = 50; // one embedContent batch; Gemini allows up to 100
 const MIN_CHUNK = 50;
 const SEPARATORS = ["\n\n", "\n", " ", ""];
 

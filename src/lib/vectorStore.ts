@@ -1,9 +1,15 @@
 import { createHash } from "node:crypto";
-import { Pinecone, type Index } from "@pinecone-database/pinecone";
+import { Errors, Pinecone, type Index } from "@pinecone-database/pinecone";
+import { MAX_CHUNKS } from "./embedder.ts";
 
-const pinecone = new Pinecone({
-  apiKey: process.env.PINECONE_API_KEY!,
-});
+let pineconeClient: Pinecone | undefined;
+function getPinecone() {
+  const apiKey = process.env.PINECONE_API_KEY;
+  if (!apiKey) {
+    throw new Error("Pinecone API key not configured");
+  }
+  return (pineconeClient ??= new Pinecone({ apiKey }));
+}
 
 const INDEX_NAME = "website-chunks-google";
 const DIMENSION = 3072;
@@ -21,6 +27,7 @@ const namespaceFor = (url: string) =>
 let indexPromise: Promise<Index<ChunkMetadata>> | null = null;
 
 async function connect() {
+  const pinecone = getPinecone();
   const { indexes } = await pinecone.indexes.list();
 
   if (!indexes?.some((index) => index.name === INDEX_NAME)) {
@@ -48,18 +55,19 @@ async function init(url: string) {
   return (await indexPromise).namespace(namespaceFor(url));
 }
 
-// Store text chunks and their embeddings, replacing whatever this URL had before
-export async function storeChunks(
+export type ChunkNamespace = Pick<
+  Index<ChunkMetadata>,
+  "upsert" | "deleteMany" | "query"
+>;
+
+// Upsert first so a failed upload never wipes previously stored chunks, then
+// remove only leftover IDs when a re-scrape shrinks.
+export async function replaceNamespaceChunks(
+  ns: ChunkNamespace,
   chunks: string[],
   embeddings: number[][],
   url: string
 ) {
-  const ns = await init(url);
-
-  // A URL scraped for the first time has no namespace yet; 404 is expected.
-  await ns.deleteAll().catch(() => {});
-
-  // chunkText caps a site at 50 chunks, so one upsert call is enough.
   await ns.upsert({
     records: chunks.map((text, i) => ({
       id: String(i),
@@ -67,6 +75,28 @@ export async function storeChunks(
       metadata: { url, text },
     })),
   });
+
+  const staleIds = Array.from(
+    { length: Math.max(0, MAX_CHUNKS - chunks.length) },
+    (_, i) => String(chunks.length + i)
+  );
+  if (staleIds.length) {
+    await ns.deleteMany({ ids: staleIds }).catch((error) => {
+      if (!(error instanceof Errors.PineconeNotFoundError)) {
+        throw error;
+      }
+    });
+  }
+}
+
+// Store text chunks and their embeddings, replacing whatever this URL had before
+export async function storeChunks(
+  chunks: string[],
+  embeddings: number[][],
+  url: string
+) {
+  const ns = await init(url);
+  await replaceNamespaceChunks(ns, chunks, embeddings, url);
 }
 
 // Text of the chunks closest to the query embedding
@@ -84,6 +114,8 @@ export async function searchSimilarChunks(
     includeValues: false,
   });
 
-  // includeMetadata: true, so every match carries the text stored above.
-  return (matches ?? []).map(({ metadata }) => metadata!.text);
+  return (
+    matches?.flatMap(({ metadata }) => (metadata?.text ? [metadata.text] : [])) ??
+    []
+  );
 }
