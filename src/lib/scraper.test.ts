@@ -131,3 +131,13 @@ test("allows a public address", async () => {
   // An IP literal needs no DNS, so this runs offline.
   await assertPublicUrl(new URL("https://93.184.215.14/"));
 });
+
+test("unwraps Next.js optimized image URLs to the real file", () => {
+  const html = `<html><body>
+    <main><p>This page has enough readable content to pass the main text minimum length check.</p></main>
+    <img src="/_next/image?url=%2Fassets%2Flogo.png&w=256&q=75" alt="Logo">
+  </body></html>`;
+  const text = htmlToText(html, "https://example.com/");
+  assert.match(text, /https:\/\/example\.com\/assets\/logo\.png \(Logo\)/);
+  assert.ok(!text.includes("_next/image"));
+});

@@ -113,7 +113,10 @@ function collectLinks($: cheerio.CheerioAPI, baseUrl: string) {
 
   $("img[src]").each((_, el) => {
     const src = $(el).attr("src");
-    const url = src ? toHttpUrl(src, baseUrl) : null;
+    let url = src ? toHttpUrl(src, baseUrl) : null;
+    // Next.js optimizer URLs (/_next/image?url=...) wrap the real file.
+    const inner = url?.pathname === "/_next/image" && url.searchParams.get("url");
+    if (url && inner) url = toHttpUrl(inner, url.href);
     if (!url) return;
     const alt = $(el).attr("alt");
     images.add(alt ? `${url.href} (${alt})` : url.href);
