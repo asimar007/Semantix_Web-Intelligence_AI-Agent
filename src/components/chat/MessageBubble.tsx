@@ -39,6 +39,25 @@ const markdown: Components = {
       className="underline decoration-warm-mist underline-offset-2 transition-colors hover:decoration-ink"
     />
   ),
+  // Images sit inline, so several in one paragraph wrap into a gallery.
+  img: ({ src, alt }) => (
+    <a
+      href={typeof src === "string" ? src : undefined}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="mr-2 mb-2 inline-block align-top"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element -- images come from any site */}
+      <img
+        src={src}
+        alt={alt ?? ""}
+        title={alt}
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        className="h-28 w-40 rounded-xl border bg-soft-paper object-cover"
+      />
+    </a>
+  ),
   table: (props) => (
     <div className="my-3 overflow-x-auto">
       <table {...props} className="w-full border-collapse text-sm" />

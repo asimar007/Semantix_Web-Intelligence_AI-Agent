@@ -1,5 +1,14 @@
 import { getGoogleAI } from "./googleAI.ts";
 
+// Drop markdown images whose URL is not in the scraped text. Otherwise text
+// planted on a page could make the model emit an image URL that sends the
+// user's question to another server as soon as the answer renders.
+export function keepKnownImages(answer: string, context: string) {
+  return answer.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (image, alt, src) =>
+    context.includes(src) ? image : alt
+  );
+}
+
 export async function generateResponse(
   query: string,
   contextChunks: string[],
@@ -37,12 +46,13 @@ CORE DIRECTIVES:
     *   Don't just copy-paste. Synthesize information to answer the "Why" and "How".
     *   Connect related points from different parts of the context.
 
-3.  **Premium Formatting (Markdown)**:
-    *   Use **Bold** for key concepts and entities.
-    *   Use **> Blockquotes** for important takeaways or direct citations.
-    *   Use **Lists** (bulleted or numbered) for distinct items, features, or steps.
-    *   Use **Tables** if comparing data or listing specs.
-    *   Never output a wall of text. Break it up with headers and spacing.
+3.  **Formatting (Markdown)**:
+    *   Open with a direct one- or two-sentence answer, then add detail.
+    *   Use short plain-text headers only when the answer has several parts. Never use emojis.
+    *   Use **Bold** for key concepts and entities, lists for distinct items, tables for comparisons.
+    *   Write every link as [descriptive text](url). Never put a URL inside backticks or a code block, and never show a bare URL.
+    *   When the user asks for images, show each one as ![short description](url), copying the URL exactly from the context. Put all images in one paragraph separated by spaces so they display as a gallery, then list any names or notes below it.
+    *   Never output a wall of text.
 
 TONE & STYLE:
 *   Professional, Concise, Intelligent.
@@ -56,7 +66,7 @@ TONE & STYLE:
   });
 
   return (
-    response.text?.trim() ||
+    keepKnownImages(response.text?.trim() ?? "", context) ||
     "I couldn't generate an answer for that question. Please try rephrasing it."
   );
 }
