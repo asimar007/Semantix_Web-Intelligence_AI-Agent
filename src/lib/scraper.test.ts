@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { assertPublicUrl, htmlToText } from "./scraper.ts";
+import { assertPublicUrl, fetchHtml, htmlToText } from "./scraper.ts";
 
 const page = `<html><body>
   <main>
@@ -21,7 +21,84 @@ const page = `<html><body>
 test("keeps line breaks so chunkText can split on them", () => {
   const text = htmlToText(page, "https://example.com/");
   assert.match(text, /First paragraph of the page\.\nSecond paragraph/);
-  assert.match(text, /\n\n--- Emails ---\nhi@example\.com/);
+  assert.match(text, /--- Emails ---\nhi@example\.com/);
+});
+
+test("rejects empty JS-rendered shells even when nav links and images exist", () => {
+  const spa = `<html><body>
+    <div id="root"></div>
+    <a href="/about">About</a>
+    <a href="/contact">Contact</a>
+    <img src="/logo.png" alt="Logo">
+  </body></html>`;
+  assert.equal(htmlToText(spa, "https://example.com/"), "");
+});
+
+test("ignores emails inside scripts and normalizes mailto links", () => {
+  const html = `<html><body>
+    <script>const leaked = "script@example.com";</script>
+    <main><p>This page has enough readable content to pass the main text minimum length check.</p></main>
+    <a href="mailto:hi@example.com?subject=Help">Help</a>
+    <a href="MAILTO:upper@example.com">Upper</a>
+  </body></html>`;
+  const text = htmlToText(html, "https://example.com/");
+  assert.ok(!text.includes("script@example.com"));
+  assert.ok(!text.includes("?subject="));
+  assert.match(text, /hi@example\.com/);
+  assert.match(text, /upper@example\.com/);
+});
+
+test("fetchHtml rejects bad redirects, too many redirects, non-HTML, and HTTP errors, cancelling bodies", async () => {
+  const originalFetch = globalThis.fetch;
+  const mockPublic = new URL("https://93.184.215.14/");
+
+  const makeResponse = (status: number, headers: Record<string, string>, body = "x") => {
+    let cancelled = false;
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode(body));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    return {
+      res: new Response(stream, { status, headers }),
+      wasCancelled: () => cancelled,
+    };
+  };
+
+  try {
+    // Malformed Location header
+    const badLoc = makeResponse(302, { location: "http://[::invalid" });
+    globalThis.fetch = async () => badLoc.res;
+    await assert.rejects(fetchHtml(mockPublic), /invalid redirect address/i);
+    assert.equal(badLoc.wasCancelled(), true);
+
+    // Too many redirects
+    const cancelledFlags: Array<() => boolean> = [];
+    globalThis.fetch = async () => {
+      const m = makeResponse(302, { location: "https://93.184.215.14/next" });
+      cancelledFlags.push(m.wasCancelled);
+      return m.res;
+    };
+    await assert.rejects(fetchHtml(mockPublic), /redirected too many times/i);
+    assert.equal(cancelledFlags.every((fn) => fn()), true);
+
+    // Non-2xx status
+    const errRes = makeResponse(404, { "content-type": "text/html" });
+    globalThis.fetch = async () => errRes.res;
+    await assert.rejects(fetchHtml(mockPublic), /404/);
+    assert.equal(errRes.wasCancelled(), true);
+
+    // Non-HTML content type
+    const jsonRes = makeResponse(200, { "content-type": "application/json" }, "{}");
+    globalThis.fetch = async () => jsonRes.res;
+    await assert.rejects(fetchHtml(mockPublic), /not a web page/i);
+    assert.equal(jsonRes.wasCancelled(), true);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 test("keeps http(s) links, drops other schemes, survives unparseable hrefs", () => {

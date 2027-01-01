@@ -10,6 +10,7 @@ const MAX_IMAGES = 15;
 const MAX_BYTES = 5 * 1024 * 1024;
 const MAX_REDIRECTS = 3;
 const TIMEOUT_MS = 10000;
+const MIN_MAIN_TEXT = 50;
 
 // Addresses no public website lives on. IPv4-mapped IPv6 addresses
 // (::ffff:10.0.0.1) are matched by the IPv4 rules automatically.
@@ -99,8 +100,9 @@ function collectLinks($: cheerio.CheerioAPI, baseUrl: string) {
     const raw = $(el).attr("href");
     if (!raw || raw.startsWith("#")) return;
 
-    if (raw.startsWith("mailto:")) {
-      emails.add(raw.slice(7));
+    if (/^mailto:/i.test(raw)) {
+      const addr = raw.slice(7).split(/[?#]/)[0].trim();
+      if (addr) emails.add(addr);
       return;
     }
 
@@ -149,8 +151,6 @@ function buildLinkBlock({
 }
 
 function extractMainText($: cheerio.CheerioAPI) {
-  UNWANTED.forEach((sel) => $(sel).remove());
-
   let best = "";
   for (const sel of MAIN_SELECTORS) {
     const txt = $(sel).text().trim();
@@ -177,9 +177,11 @@ const networkError = (error: unknown): never => {
   );
 };
 
+const cancelBody = (res: Response) => res.body?.cancel().catch(() => {});
+
 // Follows redirects by hand so every hop passes assertPublicUrl, and reads at
 // most MAX_BYTES so a huge or endless response cannot exhaust memory.
-async function fetchHtml(start: URL) {
+export async function fetchHtml(start: URL) {
   const signal = AbortSignal.timeout(TIMEOUT_MS);
   let url = start;
   let res: Response;
@@ -194,18 +196,24 @@ async function fetchHtml(start: URL) {
 
     const location = res.headers.get("location");
     if (res.status < 300 || res.status >= 400 || !location) break;
+    await cancelBody(res);
     if (hops === MAX_REDIRECTS) {
       throw new Error("The website redirected too many times");
     }
-    await res.body?.cancel();
-    url = new URL(location, url);
+    try {
+      url = new URL(location, url);
+    } catch {
+      throw new Error("The website sent an invalid redirect address");
+    }
   }
 
   if (!res.ok) {
+    await cancelBody(res);
     throw new Error(`Failed to fetch ${url.href}: ${res.status} ${res.statusText}`);
   }
   const type = res.headers.get("content-type");
   if (type && !/html/i.test(type)) {
+    await cancelBody(res);
     throw new Error("This address is not a web page");
   }
 
@@ -227,19 +235,29 @@ async function fetchHtml(start: URL) {
   return { html, url };
 }
 
-// Page text plus its links, with line breaks kept so chunkText can split on
-// paragraphs and lines.
-export function htmlToText(html: string, pageUrl: string) {
-  const $ = cheerio.load(html);
-  // Collect before extractMainText, which strips ad/popup nodes off the DOM.
-  const links = collectLinks($, pageUrl);
-  const content = extractMainText($);
-
-  return (content + buildLinkBlock(links))
+function normalizeWhitespace(text: string) {
+  return text
     .replace(/[^\S\n]+/g, " ")
     .replace(/ ?\n ?/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+}
+
+// Page text plus its links, with line breaks kept so chunkText can split on
+// paragraphs and lines. Returns "" when main text alone is too short (e.g. an
+// empty client-rendered shell with only nav links).
+export function htmlToText(html: string, pageUrl: string) {
+  const $ = cheerio.load(html);
+  // Strip scripts, styles and ad/popup nodes before scanning for emails or text.
+  UNWANTED.forEach((sel) => $(sel).remove());
+
+  const content = normalizeWhitespace(extractMainText($));
+  if (content.length < MIN_MAIN_TEXT) return "";
+
+  const links = normalizeWhitespace(buildLinkBlock(collectLinks($, pageUrl)));
+  // Put the compact link/email/image block first so long pages don't lose it
+  // when chunkText stops at MAX_CHUNKS.
+  return links ? `${links}\n\n${content}` : content;
 }
 
 // ponytail: static HTML only, no JS execution. Client-rendered pages come back

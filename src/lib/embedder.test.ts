@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { chunkText } from "./embedder.ts";
+import { htmlToText } from "./scraper.ts";
 
 const size = 200;
 const overlap = 40;
@@ -40,4 +41,18 @@ test("empty and non-string input yields no chunks", () => {
   assert.deepEqual(chunkText(""), []);
   assert.deepEqual(chunkText(null), []);
   assert.deepEqual(chunkText(42), []);
+});
+
+test("long pages still keep links, emails, and images in chunks", () => {
+  const longBody = "Long paragraph content. ".repeat(1800);
+  const html = `<html><body>
+    <main><p>${longBody}</p></main>
+    <a href="mailto:hi@example.com">Mail</a>
+    <a href="/docs">Docs</a>
+    <img src="/logo.png" alt="Logo">
+  </body></html>`;
+  const chunks = chunkText(htmlToText(html, "https://example.com/"));
+  assert.ok(chunks.some((c) => c.includes("hi@example.com")));
+  assert.ok(chunks.some((c) => c.includes("https://example.com/docs")));
+  assert.ok(chunks.some((c) => c.includes("https://example.com/logo.png")));
 });
